@@ -3,104 +3,318 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bhutan Lottery Bot — Water Clear Dashboard</title>
+  <title>Bhutan Lottery Bot — Pro Animated Glass Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans Bengali', 'Segoe UI', system-ui, sans-serif;
+    }
+
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at 18% 18%, #b6f4f0 0%, #6dd5ed 35%, #2193b0 75%, #0c2333 100%);
+      background: linear-gradient(125deg, #0b2436, #145374, #2193b0, #55c5d1, #0f3443);
+      background-size: 300% 300%;
+      animation: liquidFlow 14s ease infinite;
       color: #ffffff;
       display: flex;
       justify-content: center;
       align-items: center;
       padding: 24px;
       overflow-x: hidden;
+      position: relative;
     }
-    .drop {
+
+    @keyframes liquidFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* ভাসমান জলের বুদবুদ */
+    .orb {
       position: fixed;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.16);
-      filter: blur(2px);
-      animation: float 9s infinite ease-in-out;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.45), rgba(255,255,255,0.06) 65%, transparent);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 0 25px rgba(255, 255, 255, 0.25);
       pointer-events: none;
+      z-index: 0;
     }
-    .d1 { width: 220px; height: 220px; top: 8%; left: 10%; }
-    .d2 { width: 300px; height: 300px; bottom: 5%; right: 8%; animation-delay: 2s; }
-    @keyframes float {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-20px) scale(1.05); }
+    .o1 { width: 260px; height: 260px; top: 6%; left: 7%; animation: floatA 11s ease-in-out infinite; }
+    .o2 { width: 340px; height: 340px; bottom: 4%; right: 6%; animation: floatB 14s ease-in-out infinite; }
+    .o3 { width: 140px; height: 140px; top: 58%; left: 16%; animation: floatA 9s ease-in-out infinite reverse; }
+
+    @keyframes floatA {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(18px, -28px) scale(1.06); }
     }
+    @keyframes floatB {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-22px, 24px) scale(1.05); }
+    }
+
+    /* মূল ট্রান্সপারেন্ট গ্লাস কার্ড */
     .glass-card {
       width: 100%;
-      max-width: 840px;
-      background: rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(24px) saturate(165%);
-      -webkit-backdrop-filter: blur(24px) saturate(165%);
-      border: 1.5px solid rgba(255, 255, 255, 0.38);
-      border-radius: 28px;
-      padding: 32px;
-      box-shadow: 0 22px 55px rgba(0, 30, 50, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+      max-width: 880px;
+      background: rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1.5px solid rgba(255, 255, 255, 0.36);
+      border-radius: 30px;
+      padding: 34px;
+      box-shadow:
+        0 25px 60px rgba(0, 25, 45, 0.32),
+        inset 0 1px 2px rgba(255, 255, 255, 0.65);
       position: relative;
       z-index: 2;
+      overflow: hidden;
+      animation: cardEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
-    .title { font-size: 1.55rem; font-weight: 700; text-shadow: 0 2px 10px rgba(0,0,0,0.18); }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(24px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* কাঁচের ওপর আলোর শিমার */
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.12), transparent);
+      transform: skewX(-20deg);
+      animation: sheen 7s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes sheen {
+      0%, 70% { left: -120%; }
+      100% { left: 160%; }
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .meta {
+      display: block;
+      margin-top: 5px;
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    /* স্ট্যাটাস ব্যাজ ও লাইভ পালস ডট */
     .badge {
-      padding: 6px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
       border-radius: 999px;
       font-size: 0.85rem;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.22);
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      background: rgba(255, 255, 255, 0.18);
       border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
     }
-    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 22px; }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #7ef9ff;
+      box-shadow: 0 0 10px #7ef9ff;
+      animation: livePulse 1.5s infinite;
+    }
+    .badge.SUCCESS .dot { background: #48efa8; box-shadow: 0 0 12px #48efa8; }
+    .badge.RUNNING .dot { background: #ffe066; box-shadow: 0 0 12px #ffe066; }
+    .badge.ERROR .dot { background: #ff6b6b; box-shadow: 0 0 12px #ff6b6b; }
+
+    @keyframes livePulse {
+      0% { transform: scale(0.9); opacity: 0.8; }
+      50% { transform: scale(1.3); opacity: 1; }
+      100% { transform: scale(0.9); opacity: 0.8; }
+    }
+
+    /* অ্যানিমেটেড প্রগ্রেস বার */
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7ef9ff, #48efa8, #ffffff);
+      background-size: 200% 100%;
+      animation: barShimmer 2.5s linear infinite;
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes barShimmer {
+      0% { background-position: 0% 0%; }
+      100% { background-position: 200% 0%; }
+    }
+
+    /* ৫টি ধাপের কার্ড */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
     .step {
-      padding: 14px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 16px 12px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.26);
       text-align: center;
-      transition: 0.3s;
+      transition: transform 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
     }
-    .step.done { background: rgba(72, 239, 168, 0.22); border-color: rgba(120, 255, 200, 0.75); }
-    .step.running { background: rgba(255, 224, 102, 0.26); border-color: rgba(255, 235, 130, 0.85); animation: pulse 1.5s infinite; }
-    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
+
+    .step:hover {
+      transform: translateY(-5px);
+      background: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 24px rgba(0, 25, 45, 0.2);
+    }
+
+    .step.done {
+      background: rgba(72, 239, 168, 0.18);
+      border-color: rgba(120, 255, 200, 0.72);
+    }
+
+    .step.running {
+      background: rgba(255, 224, 102, 0.2);
+      border-color: rgba(255, 235, 130, 0.85);
+      box-shadow: 0 0 20px rgba(255, 224, 102, 0.22);
+    }
+
+    .step-icon {
+      height: 30px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+    }
+
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffe066;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .step-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    /* লাইভ টার্মিনাল লগ বক্স */
     .logs-box {
-      background: rgba(0, 20, 35, 0.26);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 18px;
-      padding: 16px;
+      background: rgba(0, 20, 36, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 20px;
+      padding: 18px;
       max-height: 230px;
       overflow-y: auto;
-      font-family: monospace;
+      font-family: 'Consolas', monospace;
       font-size: 0.88rem;
-      line-height: 1.6;
+      line-height: 1.65;
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.16);
     }
-    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+
+    .log-line {
+      animation: fadeLog 0.4s ease forwards;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+      padding: 3px 0;
+    }
+    .log-line:last-child { border-bottom: none; }
+    @keyframes fadeLog {
+      from { opacity: 0; transform: translateX(-8px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* অ্যানিমেটেড বাটন */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
     .btn {
-      display: inline-block;
-      padding: 10px 20px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.24);
-      border: 1px solid rgba(255, 255, 255, 0.6);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.55);
       color: #fff;
       text-decoration: none;
       font-weight: 600;
       font-size: 0.9rem;
+      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, 0.32);
+      box-shadow: 0 10px 22px rgba(0, 30, 50, 0.24);
     }
   </style>
 </head>
 <body>
-  <div class="drop d1"></div>
-  <div class="drop d2"></div>
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
 
   <div class="glass-card">
     <div class="header">
       <div>
         <div class="title">💧 Bhutan Lottery Auto-Bot Dashboard</div>
-        <small id="meta">লোড হচ্ছে...</small>
+        <span class="meta" id="meta">ব্যাকএন্ড ডেটা লোড হচ্ছে...</span>
       </div>
-      <div class="badge" id="overall">READY</div>
+      <div class="badge" id="overall-badge">
+        <span class="dot"></span>
+        <span id="overall">READY</span>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-fill" id="progress-fill"></div>
     </div>
 
     <div class="steps" id="steps"></div>
@@ -114,25 +328,47 @@
         const res = await fetch('status.json?t=' + Date.now());
         if (!res.ok) throw new Error();
         const data = await res.json();
-        document.getElementById('meta').textContent = `তারিখ: ${data.date} | স্লট: ${data.slot} | আপডেট: ${data.updated_at}`;
-        document.getElementById('overall').textContent = data.overall_status;
 
-        document.getElementById('steps').innerHTML = data.steps.map(s => `
+        document.getElementById('meta').textContent =
+          `তারিখ: ${data.date}  |  স্লট: ${data.slot}  |  আপডেট: ${data.updated_at}`;
+
+        const badge = document.getElementById('overall-badge');
+        badge.className = 'badge ' + (data.overall_status || 'READY');
+        document.getElementById('overall').textContent = data.overall_status || 'READY';
+
+        const steps = data.steps || [];
+        const doneCount = steps.filter(s => s.state === 'done').length;
+        const runningBonus = steps.some(s => s.state === 'running') ? 10 : 0;
+        const pct = steps.length ? Math.min(100, Math.round((doneCount / steps.length) * 100) + runningBonus) : 0;
+        document.getElementById('progress-fill').style.width = pct + '%';
+
+        document.getElementById('steps').innerHTML = steps.map(s => `
           <div class="step ${s.state}">
-            <div style="font-size:1.2rem;margin-bottom:4px;">${s.state === 'done' ? '✅' : s.state === 'running' ? '⏳' : '⚪'}</div>
-            <div style="font-size:0.84rem;">${s.name}</div>
+            <div class="step-icon">
+              ${s.state === 'done' ? '✅' : s.state === 'running' ? '<div class="spinner"></div>' : '⚪'}
+            </div>
+            <div class="step-name">${s.name}</div>
           </div>
         `).join('');
 
-        document.getElementById('logs').innerHTML = data.logs.map(l => `<div>${l}</div>`).join('') || 'এখনো কোনো রান হয়নি।';
+        document.getElementById('logs').innerHTML =
+          (data.logs && data.logs.length)
+            ? data.logs.map(l => `<div class="log-line">${l}</div>`).join('')
+            : '<div class="log-line">এখনো কোনো রান হয়নি।</div>';
+
         let btns = '';
-        if (data.youtube_url) btns += `<a class="btn" href="${data.youtube_url}" target="_blank">▶ YouTube ভিডিও দেখুন</a>`;
-        if (data.pdf_url) btns += `<a class="btn" href="${data.pdf_url}" target="_blank">📄 অফিসিয়াল PDF দেখুন</a>`;
+        if (data.youtube_url) {
+          btns += `<a class="btn" href="${data.youtube_url}" target="_blank">▶ YouTube ভিডিও দেখুন</a>`;
+        }
+        if (data.pdf_url && !data.pdf_url.startsWith('javascript:')) {
+          btns += `<a class="btn" href="${data.pdf_url}" target="_blank">📄 অফিসিয়াল PDF দেখুন</a>`;
+        }
         document.getElementById('links').innerHTML = btns;
       } catch {
-        document.getElementById('logs').textContent = 'প্রথম রানের জন্য অপেক্ষা করছে।';
+        document.getElementById('logs').innerHTML = '<div class="log-line">প্রথম রানের জন্য অপেক্ষা করছে...</div>';
       }
     }
+
     loadStatus();
     setInterval(loadStatus, 15000);
   </script>

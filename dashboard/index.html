@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bhutan Lottery Pro — Control Center</title>
+  <title>Bhutan Lottery Pro — Live Control Center</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     * {
@@ -15,14 +15,14 @@
 
     body {
       min-height: 100vh;
-      background: linear-gradient(130deg, #061826, #0d3b54, #176b87, #38a3b8, #082032);
-      background-size: 320% 320%;
-      animation: oceanShift 16s ease infinite;
+      background: linear-gradient(130deg, #051622, #0b334a, #145e78, #2c8fa8, #071e2e);
+      background-size: 300% 300%;
+      animation: oceanShift 14s ease infinite;
       color: #ffffff;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 28px 18px;
+      padding: 24px 16px;
       overflow-x: hidden;
       position: relative;
     }
@@ -37,46 +37,46 @@
     .bubble {
       position: fixed;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.42), rgba(255,255,255,0.05) 65%, transparent);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: inset 0 0 28px rgba(255, 255, 255, 0.22);
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4), rgba(255,255,255,0.04) 65%, transparent);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.2);
       pointer-events: none;
       z-index: 0;
     }
-    .b1 { width: 280px; height: 280px; top: 4%; left: 5%; animation: float1 12s ease-in-out infinite; }
-    .b2 { width: 380px; height: 380px; bottom: 2%; right: 4%; animation: float2 15s ease-in-out infinite; }
-    .b3 { width: 150px; height: 150px; top: 55%; left: 12%; animation: float1 10s ease-in-out infinite reverse; }
+    .b1 { width: 260px; height: 260px; top: 4%; left: 5%; animation: float1 10s ease-in-out infinite; }
+    .b2 { width: 360px; height: 360px; bottom: 2%; right: 4%; animation: float2 13s ease-in-out infinite; }
+    .b3 { width: 140px; height: 140px; top: 55%; left: 12%; animation: float1 8s ease-in-out infinite reverse; }
 
     @keyframes float1 {
       0%, 100% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(20px, -26px) scale(1.05); }
+      50% { transform: translate(18px, -22px) scale(1.04); }
     }
     @keyframes float2 {
       0%, 100% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(-24px, 22px) scale(1.04); }
+      50% { transform: translate(-20px, 20px) scale(1.04); }
     }
 
     /* মূল ট্রান্সপারেন্ট গ্লাস প্যানেল */
     .dashboard {
       width: 100%;
-      max-width: 980px;
+      max-width: 1000px;
       background: rgba(255, 255, 255, 0.09);
       backdrop-filter: blur(28px) saturate(185%);
       -webkit-backdrop-filter: blur(28px) saturate(185%);
       border: 1.5px solid rgba(255, 255, 255, 0.34);
-      border-radius: 32px;
-      padding: 32px;
+      border-radius: 30px;
+      padding: 30px;
       box-shadow:
-        0 30px 70px rgba(0, 18, 34, 0.42),
+        0 28px 65px rgba(0, 15, 30, 0.45),
         inset 0 1px 2px rgba(255, 255, 255, 0.65);
       position: relative;
       z-index: 2;
       overflow: hidden;
-      animation: enterUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: enterUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes enterUp {
-      from { opacity: 0; transform: translateY(22px) scale(0.985); }
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
@@ -85,11 +85,11 @@
       position: absolute;
       top: 0;
       left: -130%;
-      width: 55%;
+      width: 50%;
       height: 100%;
-      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.1), transparent);
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.09), transparent);
       transform: skewX(-22deg);
-      animation: glassSheen 8s infinite ease-in-out;
+      animation: glassSheen 7s infinite ease-in-out;
       pointer-events: none;
     }
     @keyframes glassSheen {
@@ -103,17 +103,13 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 16px;
-      padding-bottom: 20px;
+      gap: 14px;
+      padding-bottom: 18px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.18);
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    .brand { display: flex; align-items: center; gap: 14px; }
 
     .brand-icon {
       width: 48px;
@@ -124,36 +120,20 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.5rem;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      font-size: 1.45rem;
     }
 
-    .brand-title {
-      font-size: 1.48rem;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-    }
+    .brand-title { font-size: 1.45rem; font-weight: 700; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); }
+    .brand-sub { font-size: 0.83rem; color: rgba(255, 255, 255, 0.82); margin-top: 2px; }
 
-    .brand-sub {
-      font-size: 0.84rem;
-      color: rgba(255, 255, 255, 0.82);
-      margin-top: 2px;
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .live-clock {
       padding: 8px 14px;
       border-radius: 14px;
-      background: rgba(0, 20, 36, 0.28);
+      background: rgba(0, 20, 36, 0.3);
       border: 1px solid rgba(255, 255, 255, 0.24);
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 600;
     }
 
@@ -165,10 +145,14 @@
       border-radius: 999px;
       font-size: 0.84rem;
       font-weight: 700;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.42);
+      transition: all 0.3s ease;
     }
+    .status-pill.SUCCESS { background: rgba(46, 213, 115, 0.25); border-color: #2ed573; color: #b8ffda; }
+    .status-pill.RUNNING { background: rgba(255, 211, 42, 0.22); border-color: #ffd32a; color: #fff4b8; }
+    .status-pill.ERROR, .status-pill.REJECTED { background: rgba(255, 71, 87, 0.28); border-color: #ff6b81; color: #ffd1d6; }
 
     .pulse-dot {
       width: 10px;
@@ -176,46 +160,34 @@
       border-radius: 50%;
       background: #7ef9ff;
       box-shadow: 0 0 10px #7ef9ff;
-      animation: pulse 1.5s infinite;
     }
-    .status-pill.SUCCESS .pulse-dot { background: #48efa8; box-shadow: 0 0 12px #48efa8; }
-    .status-pill.RUNNING .pulse-dot { background: #ffe066; box-shadow: 0 0 12px #ffe066; }
-    .status-pill.ERROR .pulse-dot { background: #ff6b6b; box-shadow: 0 0 12px #ff6b6b; }
+    .status-pill.SUCCESS .pulse-dot { background: #2ed573; box-shadow: 0 0 12px #2ed573; }
+    .status-pill.RUNNING .pulse-dot { background: #ffd32a; box-shadow: 0 0 12px #ffd32a; animation: pulse 1.2s infinite; }
+    .status-pill.ERROR .pulse-dot, .status-pill.REJECTED .pulse-dot { background: #ff4757; box-shadow: 0 0 12px #ff4757; }
 
     @keyframes pulse {
-      0%, 100% { transform: scale(0.88); opacity: 0.8; }
-      50% { transform: scale(1.3); opacity: 1; }
+      0%, 100% { transform: scale(0.85); opacity: 0.75; }
+      50% { transform: scale(1.35); opacity: 1; }
     }
 
-    /* ৩টি প্রিমিয়াম KPI কার্ড */
+    /* ৩টি KPI কার্ড */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .kpi-card {
-      padding: 16px 18px;
-      border-radius: 20px;
+      padding: 15px 18px;
+      border-radius: 18px;
       background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      transition: transform 0.3s ease, background 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      transition: transform 0.25s ease, background 0.25s ease;
     }
-    .kpi-card:hover {
-      transform: translateY(-3px);
-      background: rgba(255, 255, 255, 0.13);
-    }
-    .kpi-label {
-      font-size: 0.8rem;
-      color: rgba(255, 255, 255, 0.78);
-      margin-bottom: 6px;
-    }
-    .kpi-val {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: #ffffff;
-    }
+    .kpi-card:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.13); }
+    .kpi-label { font-size: 0.8rem; color: rgba(255, 255, 255, 0.78); margin-bottom: 5px; }
+    .kpi-val { font-size: 1.1rem; font-weight: 700; color: #ffffff; }
 
     /* ম্যানুয়াল কন্ট্রোল বার */
     .control-bar {
@@ -224,7 +196,7 @@
       align-items: center;
       gap: 12px;
       padding: 14px 18px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       border-radius: 20px;
       background: rgba(255, 255, 255, 0.09);
       border: 1px solid rgba(255, 255, 255, 0.26);
@@ -234,7 +206,7 @@
       padding: 10px 15px;
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.42);
-      background: rgba(6, 28, 44, 0.6);
+      background: rgba(6, 28, 44, 0.65);
       color: #ffffff;
       font-size: 0.9rem;
       font-weight: 600;
@@ -244,27 +216,26 @@
     .slot-select option { background: #0d3b54; color: #fff; }
 
     .run-btn {
-      padding: 10px 24px;
+      padding: 10px 22px;
       border-radius: 14px;
       border: 1px solid rgba(140, 255, 215, 0.85);
-      background: linear-gradient(135deg, rgba(72, 239, 168, 0.38), rgba(23, 107, 135, 0.55));
+      background: linear-gradient(135deg, rgba(46, 213, 115, 0.4), rgba(20, 94, 120, 0.6));
       color: #ffffff;
       font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 6px 20px rgba(72, 239, 168, 0.22);
-      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      box-shadow: 0 6px 18px rgba(46, 213, 115, 0.22);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
     .run-btn:hover:not(:disabled) {
       transform: translateY(-2px);
-      background: linear-gradient(135deg, rgba(72, 239, 168, 0.58), rgba(23, 107, 135, 0.72));
-      box-shadow: 0 10px 28px rgba(72, 239, 168, 0.36);
+      background: linear-gradient(135deg, rgba(46, 213, 115, 0.6), rgba(20, 94, 120, 0.78));
+      box-shadow: 0 10px 24px rgba(46, 213, 115, 0.36);
     }
     .run-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .ghost-btn {
-      margin-left: auto;
-      padding: 9px 15px;
+      padding: 9px 14px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.36);
       background: rgba(255, 255, 255, 0.12);
@@ -272,9 +243,10 @@
       font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.25s ease;
+      transition: background 0.2s ease;
     }
     .ghost-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .ml-auto { margin-left: auto; }
 
     .token-box {
       display: none;
@@ -299,21 +271,20 @@
       font-size: 0.88rem;
       outline: none;
     }
-    .token-input::placeholder { color: rgba(255, 255, 255, 0.6); }
 
     .msg-banner {
       display: none;
-      margin-bottom: 18px;
-      padding: 12px 16px;
+      margin-bottom: 16px;
+      padding: 11px 16px;
       border-radius: 14px;
       font-size: 0.88rem;
       font-weight: 600;
-      background: rgba(72, 239, 168, 0.22);
+      background: rgba(46, 213, 115, 0.22);
       border: 1px solid rgba(120, 255, 200, 0.65);
     }
     .msg-banner.err {
-      background: rgba(255, 107, 107, 0.24);
-      border-color: rgba(255, 140, 140, 0.72);
+      background: rgba(255, 71, 87, 0.25);
+      border-color: rgba(255, 120, 135, 0.75);
     }
 
     /* প্রগ্রেস বার */
@@ -330,69 +301,110 @@
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #7ef9ff, #48efa8, #ffffff);
+      background: linear-gradient(90deg, #7ef9ff, #2ed573, #ffffff);
       background-size: 200% 100%;
-      animation: shimmer 2.2s linear infinite;
-      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: shimmer 2s linear infinite;
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+    }
+    .progress-fill.err-bar {
+      background: linear-gradient(90deg, #ff4757, #ff6b81);
+      animation: none;
     }
     @keyframes shimmer {
       0% { background-position: 0% 0%; }
       100% { background-position: 200% 0%; }
     }
 
-    /* ৫টি ধাপের পাইপলাইন */
+    /* ৫টি ধাপের প্রফেশনাল কার্ড (অফিসিয়াল লোগোসহ) */
     .steps {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 14px;
       margin-bottom: 22px;
     }
 
     .step {
-      padding: 16px 12px;
+      position: relative;
+      padding: 18px 12px 16px;
       border-radius: 20px;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.24);
       text-align: center;
-      transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
     .step:hover {
       transform: translateY(-4px);
       background: rgba(255, 255, 255, 0.14);
-      box-shadow: 0 12px 24px rgba(0, 20, 40, 0.22);
+      box-shadow: 0 12px 24px rgba(0, 20, 40, 0.24);
     }
-    .step.done { background: rgba(72, 239, 168, 0.18); border-color: rgba(120, 255, 200, 0.72); }
-    .step.running { background: rgba(255, 224, 102, 0.2); border-color: rgba(255, 235, 130, 0.85); }
+    .step.done {
+      background: rgba(46, 213, 115, 0.18);
+      border-color: rgba(46, 213, 115, 0.8);
+      box-shadow: 0 0 18px rgba(46, 213, 115, 0.18);
+    }
+    .step.running {
+      background: rgba(255, 211, 42, 0.18);
+      border-color: rgba(255, 211, 42, 0.85);
+      box-shadow: 0 0 20px rgba(255, 211, 42, 0.22);
+    }
+    .step.error {
+      background: rgba(255, 71, 87, 0.22);
+      border-color: rgba(255, 107, 129, 0.88);
+      box-shadow: 0 0 20px rgba(255, 71, 87, 0.22);
+    }
 
-    .step-icon {
-      height: 30px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 1.3rem;
-      margin-bottom: 8px;
-    }
-    .spinner {
-      width: 22px;
-      height: 22px;
-      border: 3px solid rgba(255, 255, 255, 0.3);
-      border-top-color: #ffe066;
+    /* কোণার স্ট্যাটাস ব্যাজ (গ্রিন টিক / লাল ক্রস / স্পিনার) */
+    .step-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      animation: spin 0.9s linear infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .step.done .step-badge { background: #2ed573; color: #052e16; box-shadow: 0 0 10px rgba(46,213,115,0.7); }
+    .step.error .step-badge { background: #ff4757; color: #ffffff; box-shadow: 0 0 10px rgba(255,71,87,0.7); }
+    .step.running .step-badge { background: transparent; }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffd32a;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .step-name { font-size: 0.85rem; font-weight: 600; line-height: 1.4; }
+    .brand-logo-wrap {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+    }
+
+    .step-name { font-size: 0.85rem; font-weight: 700; line-height: 1.35; }
+    .step-state-text { font-size: 0.74rem; margin-top: 4px; opacity: 0.86; }
 
     /* macOS স্টাইল লাইভ কনসোল */
     .console-wrap {
       border-radius: 20px;
-      background: rgba(0, 16, 30, 0.38);
+      background: rgba(0, 16, 30, 0.4);
       border: 1px solid rgba(255, 255, 255, 0.22);
       overflow: hidden;
-      box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.2);
     }
-
     .console-head {
       display: flex;
       justify-content: space-between;
@@ -402,7 +414,6 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
       font-size: 0.82rem;
     }
-
     .win-dots { display: flex; gap: 7px; align-items: center; }
     .wd { width: 10px; height: 10px; border-radius: 50%; }
     .wd.r { background: #ff5f56; }
@@ -421,31 +432,24 @@
     .copy-btn:hover { background: rgba(255, 255, 255, 0.24); }
 
     .logs-box {
-      padding: 16px;
-      max-height: 210px;
+      padding: 15px;
+      max-height: 200px;
       overflow-y: auto;
-      font-size: 0.87rem;
-      line-height: 1.7;
+      font-size: 0.86rem;
+      line-height: 1.65;
     }
-
-    .log-line {
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
-      padding: 3px 0;
-    }
+    .log-line { border-bottom: 1px dashed rgba(255, 255, 255, 0.08); padding: 3px 0; }
     .log-line:last-child { border-bottom: none; }
 
-    /* ফুটার অ্যাকশন বাটন */
     .footer-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      margin-top: 20px;
+      margin-top: 18px;
     }
-
     .actions { display: flex; flex-wrap: wrap; gap: 10px; }
-
     .btn {
       display: inline-flex;
       align-items: center;
@@ -457,15 +461,11 @@
       color: #fff;
       text-decoration: none;
       font-weight: 600;
-      font-size: 0.86rem;
-      transition: transform 0.25s ease, background 0.25s ease;
+      font-size: 0.85rem;
+      transition: transform 0.2s ease, background 0.2s ease;
     }
     .btn:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.3); }
-
-    .refresh-note {
-      font-size: 0.8rem;
-      color: rgba(255, 255, 255, 0.75);
-    }
+    .refresh-note { font-size: 0.8rem; color: rgba(255, 255, 255, 0.78); }
   </style>
 </head>
 <body>
@@ -480,7 +480,7 @@
         <div class="brand-icon">💧</div>
         <div>
           <div class="brand-title">ভুটান লটারি অটো-বট কন্ট্রোল সেন্টার</div>
-          <div class="brand-sub" id="meta">ব্যাকএন্ড ডেটা লোড হচ্ছে...</div>
+          <div class="brand-sub" id="meta">GitHub থেকে লাইভ ডেটা সিঙ্ক হচ্ছে...</div>
         </div>
       </div>
 
@@ -488,7 +488,7 @@
         <div class="live-clock" id="ist-clock">🕒 --:--:-- IST</div>
         <div class="status-pill" id="overall-badge">
           <span class="pulse-dot"></span>
-          <span id="overall">READY</span>
+          <span id="overall">SYNCING</span>
         </div>
       </div>
     </div>
@@ -500,8 +500,8 @@
         <div class="kpi-val" id="kpi-slot">লোড হচ্ছে...</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">⚡ পাইপলাইন অগ্রগতি</div>
-        <div class="kpi-val" id="kpi-progress">0% সম্পন্ন</div>
+        <div class="kpi-label">⚡ পাইপলাইন ফলাফল</div>
+        <div class="kpi-val" id="kpi-progress">চেক করা হচ্ছে...</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">⏳ পরবর্তী অটো-ড্র বাকি</div>
@@ -518,7 +518,8 @@
       </select>
 
       <button id="run-btn" class="run-btn" onclick="triggerWorkflow()">🚀 এখনই রান করুন</button>
-      <button id="token-btn" class="ghost-btn" onclick="toggleTokenBox()">🔑 Token সেট করুন</button>
+      <button class="ghost-btn" onclick="syncAll(true)">🔄 এখনই রিফ্রেশ</button>
+      <button id="token-btn" class="ghost-btn ml-auto" onclick="toggleTokenBox()">🔑 Token সেট করুন</button>
 
       <div id="token-box" class="token-box">
         <input type="password" id="gh-token-input" class="token-input" placeholder="এখানে আপনার GitHub Token পেস্ট করুন (শুধু আপনার ব্রাউজারে সেভ থাকবে)" />
@@ -533,7 +534,7 @@
       <div class="progress-fill" id="progress-fill"></div>
     </div>
 
-    <!-- ৫টি ধাপ -->
+    <!-- ৫টি ধাপ (অফিসিয়াল ব্র্যান্ড লোগোসহ) -->
     <div class="steps" id="steps"></div>
 
     <!-- লাইভ কনসোল -->
@@ -551,7 +552,7 @@
     <!-- ফুটার -->
     <div class="footer-bar">
       <div class="actions" id="links"></div>
-      <div class="refresh-note">🔄 প্রতি ১৫ সেকেন্ড পরপর অটো-রিফ্রেশ হয়</div>
+      <div class="refresh-note">⚡ GitHub Live Sync: প্রতি ৮ সেকেন্ডে অটো-আপডেট</div>
     </div>
   </div>
 
@@ -562,6 +563,15 @@
     const TOKEN_KEY = "bhutan_bot_gh_token";
     let latestLogsText = "";
 
+    // ৫টি ধাপের অফিসিয়াল SVG লোগো
+    const STEP_LOGOS = {
+      1: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#FF4757"/><path d="M14 2v6h6" fill="#FF8A94"/><text x="6.5" y="18" fill="#FFF" font-size="6.5" font-weight="bold" font-family="sans-serif">PDF</text></svg>`,
+      2: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#4285F4"/><path d="M14 2v6h6" fill="#A1C2FA"/><rect x="7" y="11" width="10" height="1.6" rx="0.8" fill="#FFF"/><rect x="7" y="14.2" width="10" height="1.6" rx="0.8" fill="#FFF"/><rect x="7" y="17.4" width="6.5" height="1.6" rx="0.8" fill="#FFF"/></svg>`,
+      3: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gem" x1="0" y1="0" x2="24" y2="24"><stop offset="0%" stop-color="#4285F4"/><stop offset="50%" stop-color="#9B72CB"/><stop offset="100%" stop-color="#D96570"/></linearGradient></defs><path d="M12 2C12 7.5 16.5 12 22 12C16.5 12 12 16.5 12 22C12 16.5 7.5 12 2 12C7.5 12 12 7.5 12 2Z" fill="url(#gem)"/></svg>`,
+      4: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="2" y="4" width="20" height="16" rx="3" fill="#00D2D3"/><polygon points="10,8.5 16,12 10,15.5" fill="#05263B"/></svg>`,
+      5: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="4" fill="#FF0000"/><polygon points="10,9 15.5,12 10,15" fill="#FFFFFF"/></svg>`
+    };
+
     function updateClockAndCountdown() {
       const now = new Date();
       const istTime = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
@@ -570,7 +580,6 @@
       const s = String(istTime.getSeconds()).padStart(2, '0');
       document.getElementById("ist-clock").textContent = `🕒 ${h}:${m}:${s} IST`;
 
-      // পরবর্তী অটো-শিডিউল (12:10, 16:15, 18:15 IST)
       const schedules = [
         { label: "১১:৫৫ AM", hr: 12, min: 10 },
         { label: "৪:০০ PM", hr: 16, min: 15 },
@@ -589,9 +598,8 @@
         next = { target, label: "আগামীকাল ১১:৫৫ AM" };
       }
       const diffSec = Math.max(0, Math.floor((next.target - istTime) / 1000));
-      const dh = Math.floor(diffSec / 3600);
-      const dm = Math.floor((diffSec % 3600) / 60);
-      document.getElementById("kpi-countdown").textContent = `${dh} ঘণ্টা ${dm} মিনিট (${next.label})`;
+      document.getElementById("kpi-countdown").textContent =
+        `${Math.floor(diffSec / 3600)} ঘণ্টা ${Math.floor((diffSec % 3600) / 60)} মিনিট (${next.label})`;
     }
 
     function updateTokenBtnLabel() {
@@ -599,9 +607,7 @@
       document.getElementById("token-btn").textContent = saved ? "🔑 Token সেভ আছে ✓" : "🔑 Token সেট করুন";
     }
 
-    function toggleTokenBox() {
-      document.getElementById("token-box").classList.toggle("open");
-    }
+    function toggleTokenBox() { document.getElementById("token-box").classList.toggle("open"); }
 
     function showBanner(text, isError = false) {
       const b = document.getElementById("msg-banner");
@@ -617,7 +623,8 @@
       document.getElementById("gh-token-input").value = "";
       document.getElementById("token-box").classList.remove("open");
       updateTokenBtnLabel();
-      showBanner("✅ GitHub Token আপনার ব্রাউজারে সেভ হয়ে গেছে!");
+      showBanner("✅ GitHub Token সেভ হয়েছে!");
+      syncAll(true);
     }
 
     function copyLogs() {
@@ -630,10 +637,9 @@
       const token = localStorage.getItem(TOKEN_KEY);
       if (!token) {
         document.getElementById("token-box").classList.add("open");
-        showBanner("প্রথমবার রান করার আগে নিচের বক্সে আপনার GitHub Token সেভ করে নিন।", true);
+        showBanner("প্রথমে নিচের বক্সে আপনার GitHub Token সেভ করুন।", true);
         return;
       }
-
       const slot = document.getElementById("slot-select").value;
       const runBtn = document.getElementById("run-btn");
       runBtn.disabled = true;
@@ -653,76 +659,142 @@
             body: JSON.stringify({ ref: "main", inputs: { slot: slot } })
           }
         );
-
         if (res.status === 204) {
-          showBanner(`✅ ${slot} স্লটের জন্য বট রান শুরু হয়েছে! ২–৩ মিনিটের মধ্যে স্ট্যাটাস আপডেট হবে।`);
-        } else if (res.status === 401 || res.status === 403) {
-          showBanner("❌ টোকেনটি সঠিক নয় অথবা Actions (Read and write) পারমিশন নেই।", true);
+          showBanner(`✅ ${slot} স্লটের রান শুরু হয়েছে! কয়েক সেকেন্ডের মধ্যেই লাইভ স্ট্যাটাস দেখাবে।`);
+          setTimeout(() => syncAll(false), 4000);
         } else {
-          const errData = await res.json().catch(() => ({}));
-          showBanner(`❌ রান শুরু করা যায়নি (${res.status}): ${errData.message || 'আবার চেষ্টা করুন'}`, true);
+          showBanner(`❌ রান শুরু করা যায়নি (${res.status})। টোকেন চেক করুন।`, true);
         }
       } catch {
-        showBanner("❌ নেটওয়ার্ক সমস্যা হয়েছে। আবার চেষ্টা করুন।", true);
+        showBanner("❌ নেটওয়ার্ক সমস্যা হয়েছে।", true);
       } finally {
         runBtn.disabled = false;
         runBtn.textContent = "🚀 এখনই রান করুন";
       }
     }
 
-    async function loadStatus() {
+    // সরাসরি GitHub Actions API + Raw status.json থেকে দ্রুত সিঙ্ক
+    async function syncAll(manual = false) {
+      const token = localStorage.getItem(TOKEN_KEY);
+      const ghHeaders = { "Accept": "application/vnd.github+json" };
+      if (token) ghHeaders["Authorization"] = `Bearer ${token}`;
+
+      let ghRun = null;
       try {
-        const res = await fetch('status.json?t=' + Date.now());
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-
-        document.getElementById('meta').textContent = `সর্বশেষ আপডেট: ${data.updated_at || 'অপেক্ষমান'}`;
-        document.getElementById('kpi-slot').textContent = `${data.slot || '-'} (${data.date || '-'})`;
-
-        const badge = document.getElementById('overall-badge');
-        badge.className = 'status-pill ' + (data.overall_status || 'READY');
-        document.getElementById('overall').textContent = data.overall_status || 'READY';
-
-        const steps = data.steps || [];
-        const doneCount = steps.filter(s => s.state === 'done').length;
-        const runningBonus = steps.some(s => s.state === 'running') ? 10 : 0;
-        const pct = steps.length ? Math.min(100, Math.round((doneCount / steps.length) * 100) + runningBonus) : 0;
-        document.getElementById('progress-fill').style.width = pct + '%';
-        document.getElementById('kpi-progress').textContent = `${pct}% সম্পন্ন (${doneCount}/${steps.length} ধাপ)`;
-
-        document.getElementById('steps').innerHTML = steps.map(s => `
-          <div class="step ${s.state}">
-            <div class="step-icon">
-              ${s.state === 'done' ? '✅' : s.state === 'running' ? '<div class="spinner"></div>' : '⚪'}
-            </div>
-            <div class="step-name">${s.name}</div>
-          </div>
-        `).join('');
-
-        const logsArr = data.logs || [];
-        latestLogsText = logsArr.join('\n');
-        document.getElementById('logs').innerHTML = logsArr.length
-          ? logsArr.map(l => `<div class="log-line">${l}</div>`).join('')
-          : '<div class="log-line">এখনো কোনো রান হয়নি।</div>';
-
-        let btns = `<a class="btn" href="https://github.com/${REPO_OWNER}/${REPO_NAME}/actions" target="_blank">⚙️ GitHub Actions</a>`;
-        if (data.youtube_url) {
-          btns += `<a class="btn" href="${data.youtube_url}" target="_blank">▶ YouTube ভিডিও</a>`;
+        const runRes = await fetch(
+          `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/runs?per_page=1&t=${Date.now()}`,
+          { headers: ghHeaders }
+        );
+        if (runRes.ok) {
+          const runJson = await runRes.json();
+          if (runJson.workflow_runs && runJson.workflow_runs.length > 0) {
+            ghRun = runJson.workflow_runs[0];
+          }
         }
-        if (data.pdf_url && !data.pdf_url.startsWith('javascript:')) {
-          btns += `<a class="btn" href="${data.pdf_url}" target="_blank">📄 অফিসিয়াল PDF</a>`;
-        }
-        document.getElementById('links').innerHTML = btns;
-      } catch {
-        document.getElementById('logs').innerHTML = '<div class="log-line">প্রথম রানের জন্য অপেক্ষা করছে...</div>';
+      } catch {}
+
+      let data = null;
+      try {
+        // GitHub Pages-এর ক্যাশ এড়িয়ে সরাসরি Raw GitHub থেকে দ্রুত আনা
+        const rawRes = await fetch(
+          `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/dashboard/status.json?t=${Date.now()}`
+        );
+        if (rawRes.ok) data = await rawRes.json();
+      } catch {}
+
+      if (!data) {
+        try {
+          const localRes = await fetch('status.json?t=' + Date.now());
+          if (localRes.ok) data = await localRes.json();
+        } catch {}
       }
+
+      if (!data) return;
+
+      // GitHub Actions-এর আসল লাইভ স্ট্যাটাস মিলিয়ে নেওয়া
+      let finalStatus = data.overall_status || "READY";
+      if (ghRun) {
+        if (ghRun.status === "queued" || ghRun.status === "in_progress") {
+          finalStatus = "RUNNING";
+        } else if (ghRun.status === "completed") {
+          if (ghRun.conclusion === "success") finalStatus = "SUCCESS";
+          else if (ghRun.conclusion === "failure" || ghRun.conclusion === "cancelled") finalStatus = "REJECTED";
+        }
+      }
+
+      const badge = document.getElementById('overall-badge');
+      badge.className = 'status-pill ' + finalStatus;
+      document.getElementById('overall').textContent =
+        finalStatus === "SUCCESS" ? "✅ SUCCESS" :
+        finalStatus === "REJECTED" || finalStatus === "ERROR" ? "❌ REJECTED" :
+        finalStatus === "RUNNING" ? "⏳ RUNNING" : "READY";
+
+      document.getElementById('meta').textContent = `সর্বশেষ আপডেট: ${data.updated_at || 'অপেক্ষমান'}`;
+      document.getElementById('kpi-slot').textContent = `${data.slot || '-'} (${data.date || '-'})`;
+
+      // ধাপগুলোর স্ট্যাটাস ঠিক করা (এরর/রিজেক্ট হলে স্পিনার বন্ধ করে লাল ক্রস দেখাবে!)
+      const rawSteps = data.steps || [];
+      const fixedSteps = rawSteps.map(s => {
+        let st = s.state;
+        if (finalStatus === "SUCCESS") st = "done";
+        else if ((finalStatus === "ERROR" || finalStatus === "REJECTED") && st === "running") st = "error";
+        return { ...s, state: st };
+      });
+
+      const doneCount = fixedSteps.filter(s => s.state === 'done').length;
+      const isErr = finalStatus === "ERROR" || finalStatus === "REJECTED";
+      const pct = finalStatus === "SUCCESS" ? 100 : (fixedSteps.length ? Math.round((doneCount / fixedSteps.length) * 100) : 0);
+
+      const bar = document.getElementById('progress-fill');
+      bar.style.width = (isErr && pct === 0 ? 15 : pct) + '%';
+      bar.className = 'progress-fill' + (isErr ? ' err-bar' : '');
+
+      document.getElementById('kpi-progress').textContent =
+        finalStatus === "SUCCESS" ? "✅ ১০০% সফল (৫/৫ ধাপ)" :
+        isErr ? `❌ ব্যর্থ / রিজেক্টেড (${doneCount}/${fixedSteps.length} ধাপ)` :
+        finalStatus === "RUNNING" ? `⏳ প্রসেসিং চলছে (${doneCount}/${fixedSteps.length} ধাপ)` :
+        `${pct}% সম্পন্ন`;
+
+      document.getElementById('steps').innerHTML = fixedSteps.map(s => {
+        const badgeHtml =
+          s.state === 'done' ? '✓' :
+          s.state === 'error' ? '✕' :
+          s.state === 'running' ? '<div class="spinner"></div>' : '•';
+
+        const stateLabel =
+          s.state === 'done' ? 'সফল' :
+          s.state === 'error' ? 'রিজেক্টেড / ব্যর্থ' :
+          s.state === 'running' ? 'চলছে...' : 'অপেক্ষমান';
+
+        return `
+          <div class="step ${s.state}">
+            <div class="step-badge">${badgeHtml}</div>
+            <div class="brand-logo-wrap">${STEP_LOGOS[s.id] || '⚙️'}</div>
+            <div class="step-name">${s.name}</div>
+            <div class="step-state-text">${stateLabel}</div>
+          </div>
+        `;
+      }).join('');
+
+      const logsArr = data.logs || [];
+      latestLogsText = logsArr.join('\n');
+      document.getElementById('logs').innerHTML = logsArr.length
+        ? logsArr.map(l => `<div class="log-line">${l}</div>`).join('')
+        : '<div class="log-line">এখনো কোনো রান হয়নি।</div>';
+
+      let btns = `<a class="btn" href="https://github.com/${REPO_OWNER}/${REPO_NAME}/actions" target="_blank">⚙️ GitHub Actions</a>`;
+      if (data.youtube_url) btns += `<a class="btn" href="${data.youtube_url}" target="_blank">▶ YouTube ভিডিও</a>`;
+      if (data.pdf_url && !data.pdf_url.startsWith('javascript:')) btns += `<a class="btn" href="${data.pdf_url}" target="_blank">📄 অফিসিয়াল PDF</a>`;
+      document.getElementById('links').innerHTML = btns;
+
+      if (manual) showBanner("🔄 GitHub থেকে সর্বশেষ লাইভ স্ট্যাটাস আপডেট করা হয়েছে।");
     }
 
     updateTokenBtnLabel();
     updateClockAndCountdown();
-    loadStatus();
+    syncAll(false);
     setInterval(updateClockAndCountdown, 1000);
-    setInterval(loadStatus, 15000);
+    setInterval(() => syncAll(false), 8000);
   </script>
 </body>
 </html>

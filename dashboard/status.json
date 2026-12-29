@@ -1,18 +1,18 @@
 {
   "lottery_name": "Bhutan Kanchenjunga Lottery",
   "source_url": "https://www.kanchenjungalottery.com/today-result",
-  "date": "Ready",
-  "slot": "11:55AM / 4PM / 6PM",
-  "updated_at": "অপেক্ষমান",
-  "overall_status": "READY",
-  "current_step": 0,
+  "date": "30-12-2026",
+  "slot": "11:55AM",
+  "updated_at": "01:41:13 AM IST",
+  "overall_status": "ERROR",
+  "current_step": 1,
   "youtube_url": "",
-  "pdf_url": "",
+  "pdf_url": "javascript:void(0);",
   "steps": [
     {
       "id": 1,
       "name": "অফিসিয়াল PDF ডাউনলোড",
-      "state": "pending"
+      "state": "running"
     },
     {
       "id": 2,
@@ -36,6 +36,8 @@
     }
   ],
   "logs": [
-    "[READY] বট আপলোড সম্পন্ন হয়েছে। GitHub Actions থেকে রান করুন বা অটো-শিডিউলের জন্য অপেক্ষা করুন।"
+    "[01:41:12] অফিসিয়াল পেজ ভিজিট করা হচ্ছে: https://www.kanchenjungalottery.com/today-result (স্লট: 11:55AM)",
+    "[01:41:13] PDF File লিংক পাওয়া গেছে, ডাউনলোড হচ্ছে: javascript:void(0);",
+    "[01:41:13] ত্রুটি: No connection adapters were found for 'javascript:void(0);'"
   ]
 }

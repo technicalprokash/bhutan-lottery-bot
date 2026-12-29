@@ -1,0 +1,41 @@
+{
+  "lottery_name": "Bhutan Kanchenjunga Lottery",
+  "source_url": "https://www.kanchenjungalottery.com/today-result",
+  "date": "Ready",
+  "slot": "11:55AM / 4PM / 6PM",
+  "updated_at": "অপেক্ষমান",
+  "overall_status": "READY",
+  "current_step": 0,
+  "youtube_url": "",
+  "pdf_url": "",
+  "steps": [
+    {
+      "id": 1,
+      "name": "অফিসিয়াল PDF ডাউনলোড",
+      "state": "pending"
+    },
+    {
+      "id": 2,
+      "name": "Google Docs আপডেট",
+      "state": "pending"
+    },
+    {
+      "id": 3,
+      "name": "AI বাংলা ভয়েস তৈরি",
+      "state": "pending"
+    },
+    {
+      "id": 4,
+      "name": "16:9 জুম ও হাইলাইট ভিডিও",
+      "state": "pending"
+    },
+    {
+      "id": 5,
+      "name": "YouTube SEO আপলোড",
+      "state": "pending"
+    }
+  ],
+  "logs": [
+    "[READY] বট আপলোড সম্পন্ন হয়েছে। GitHub Actions থেকে রান করুন বা অটো-শিডিউলের জন্য অপেক্ষা করুন।"
+  ]
+}

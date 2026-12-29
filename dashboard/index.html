@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bhutan Lottery Pro — Live Control Center</title>
+  <title>Bhutan Lottery Pro — Control Center</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     * {
@@ -15,86 +15,54 @@
 
     body {
       min-height: 100vh;
-      background: linear-gradient(130deg, #051622, #0b334a, #145e78, #2c8fa8, #071e2e);
-      background-size: 300% 300%;
-      animation: oceanShift 14s ease infinite;
+      background: #ffffff;
       color: #ffffff;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 24px 16px;
+      padding: 24px 20px;
       overflow-x: hidden;
-      position: relative;
     }
 
-    @keyframes oceanShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    /* জলের স্বচ্ছ বুদবুদ */
-    .bubble {
-      position: fixed;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4), rgba(255,255,255,0.04) 65%, transparent);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.2);
-      pointer-events: none;
-      z-index: 0;
-    }
-    .b1 { width: 260px; height: 260px; top: 4%; left: 5%; animation: float1 10s ease-in-out infinite; }
-    .b2 { width: 360px; height: 360px; bottom: 2%; right: 4%; animation: float2 13s ease-in-out infinite; }
-    .b3 { width: 140px; height: 140px; top: 55%; left: 12%; animation: float1 8s ease-in-out infinite reverse; }
-
-    @keyframes float1 {
-      0%, 100% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(18px, -22px) scale(1.04); }
-    }
-    @keyframes float2 {
-      0%, 100% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(-20px, 20px) scale(1.04); }
-    }
-
-    /* মূল ট্রান্সপারেন্ট গ্লাস প্যানেল */
-    .dashboard {
+    /* দুই কলামের লেআউট: বামদিকে ড্যাশবোর্ড, ডানদিকে PNG মডেল */
+    .stage {
       width: 100%;
-      max-width: 1000px;
-      background: rgba(255, 255, 255, 0.09);
-      backdrop-filter: blur(28px) saturate(185%);
-      -webkit-backdrop-filter: blur(28px) saturate(185%);
-      border: 1.5px solid rgba(255, 255, 255, 0.34);
-      border-radius: 30px;
-      padding: 30px;
-      box-shadow:
-        0 28px 65px rgba(0, 15, 30, 0.45),
-        inset 0 1px 2px rgba(255, 255, 255, 0.65);
+      max-width: 1320px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    /* মূল ড্যাশবোর্ড প্যানেল */
+    .dashboard {
+      flex: 1;
+      max-width: 940px;
+      background: linear-gradient(145deg, #132939, #0c1d2b);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 24px 55px rgba(10, 28, 42, 0.22);
       position: relative;
-      z-index: 2;
-      overflow: hidden;
-      animation: enterUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    @keyframes enterUp {
-      from { opacity: 0; transform: translateY(18px) scale(0.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+    /* ডানদিকের PNG মডেল */
+    .model-panel {
+      width: 310px;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
     }
 
-    .dashboard::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -130%;
-      width: 50%;
-      height: 100%;
-      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.09), transparent);
-      transform: skewX(-22deg);
-      animation: glassSheen 7s infinite ease-in-out;
+    .model-img {
+      width: 100%;
+      max-height: 680px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.16));
+      user-select: none;
       pointer-events: none;
-    }
-    @keyframes glassSheen {
-      0%, 72% { left: -130%; }
-      100% { left: 165%; }
     }
 
     /* হেডার */
@@ -105,35 +73,35 @@
       flex-wrap: wrap;
       gap: 14px;
       padding-bottom: 18px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
-      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 18px;
     }
 
-    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
 
     .brand-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, rgba(126, 249, 255, 0.35), rgba(255, 255, 255, 0.12));
-      border: 1px solid rgba(255, 255, 255, 0.45);
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.4);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.45rem;
+      font-size: 1.4rem;
     }
 
-    .brand-title { font-size: 1.45rem; font-weight: 700; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); }
-    .brand-sub { font-size: 0.83rem; color: rgba(255, 255, 255, 0.82); margin-top: 2px; }
+    .brand-title { font-size: 1.4rem; font-weight: 700; }
+    .brand-sub { font-size: 0.82rem; color: rgba(255, 255, 255, 0.72); margin-top: 2px; }
 
     .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .live-clock {
-      padding: 8px 14px;
-      border-radius: 14px;
-      background: rgba(0, 20, 36, 0.3);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      font-size: 0.85rem;
+      padding: 7px 13px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.84rem;
       font-weight: 600;
     }
 
@@ -141,119 +109,107 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 18px;
+      padding: 7px 16px;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 700;
-      letter-spacing: 0.5px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.42);
-      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.25);
     }
-    .status-pill.SUCCESS { background: rgba(46, 213, 115, 0.25); border-color: #2ed573; color: #b8ffda; }
-    .status-pill.RUNNING { background: rgba(255, 211, 42, 0.22); border-color: #ffd32a; color: #fff4b8; }
-    .status-pill.ERROR, .status-pill.REJECTED { background: rgba(255, 71, 87, 0.28); border-color: #ff6b81; color: #ffd1d6; }
+    .status-pill.SUCCESS { background: rgba(46, 213, 115, 0.2); border-color: #2ed573; color: #8effc1; }
+    .status-pill.RUNNING { background: rgba(255, 211, 42, 0.2); border-color: #ffd32a; color: #fff0a8; }
+    .status-pill.ERROR, .status-pill.REJECTED { background: rgba(255, 71, 87, 0.22); border-color: #ff6b81; color: #ffc2c9; }
 
     .pulse-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: #7ef9ff;
-      box-shadow: 0 0 10px #7ef9ff;
     }
-    .status-pill.SUCCESS .pulse-dot { background: #2ed573; box-shadow: 0 0 12px #2ed573; }
-    .status-pill.RUNNING .pulse-dot { background: #ffd32a; box-shadow: 0 0 12px #ffd32a; animation: pulse 1.2s infinite; }
-    .status-pill.ERROR .pulse-dot, .status-pill.REJECTED .pulse-dot { background: #ff4757; box-shadow: 0 0 12px #ff4757; }
+    .status-pill.SUCCESS .pulse-dot { background: #2ed573; }
+    .status-pill.RUNNING .pulse-dot { background: #ffd32a; animation: pulse 1.2s infinite; }
+    .status-pill.ERROR .pulse-dot, .status-pill.REJECTED .pulse-dot { background: #ff4757; }
 
     @keyframes pulse {
-      0%, 100% { transform: scale(0.85); opacity: 0.75; }
+      0%, 100% { transform: scale(0.85); opacity: 0.7; }
       50% { transform: scale(1.35); opacity: 1; }
     }
 
     /* ৩টি KPI কার্ড */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
     }
 
     .kpi-card {
-      padding: 15px 18px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      transition: transform 0.25s ease, background 0.25s ease;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
-    .kpi-card:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.13); }
-    .kpi-label { font-size: 0.8rem; color: rgba(255, 255, 255, 0.78); margin-bottom: 5px; }
-    .kpi-val { font-size: 1.1rem; font-weight: 700; color: #ffffff; }
+    .kpi-label { font-size: 0.78rem; color: rgba(255, 255, 255, 0.7); margin-bottom: 4px; }
+    .kpi-val { font-size: 1.05rem; font-weight: 700; color: #ffffff; }
 
     /* ম্যানুয়াল কন্ট্রোল বার */
     .control-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
-      padding: 14px 18px;
-      margin-bottom: 18px;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.26);
+      gap: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .slot-select {
-      padding: 10px 15px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.42);
-      background: rgba(6, 28, 44, 0.65);
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: #0b1b28;
       color: #ffffff;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       outline: none;
       cursor: pointer;
     }
-    .slot-select option { background: #0d3b54; color: #fff; }
 
     .run-btn {
-      padding: 10px 22px;
-      border-radius: 14px;
-      border: 1px solid rgba(140, 255, 215, 0.85);
-      background: linear-gradient(135deg, rgba(46, 213, 115, 0.4), rgba(20, 94, 120, 0.6));
-      color: #ffffff;
-      font-size: 0.92rem;
+      padding: 9px 20px;
+      border-radius: 12px;
+      border: 1px solid #8effc1;
+      background: linear-gradient(135deg, #2ed573, #179c78);
+      color: #052014;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(46, 213, 115, 0.22);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      transition: transform 0.2s ease, opacity 0.2s ease;
     }
-    .run-btn:hover:not(:disabled) {
-      transform: translateY(-2px);
-      background: linear-gradient(135deg, rgba(46, 213, 115, 0.6), rgba(20, 94, 120, 0.78));
-      box-shadow: 0 10px 24px rgba(46, 213, 115, 0.36);
-    }
+    .run-btn:hover:not(:disabled) { transform: translateY(-2px); }
     .run-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .ghost-btn {
-      padding: 9px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.36);
-      background: rgba(255, 255, 255, 0.12);
+      padding: 8px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
       color: #ffffff;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s ease;
     }
-    .ghost-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .ghost-btn:hover { background: rgba(255, 255, 255, 0.16); }
     .ml-auto { margin-left: auto; }
 
     .token-box {
       display: none;
       width: 100%;
       margin-top: 8px;
-      padding-top: 12px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.25);
+      padding-top: 10px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.18);
       gap: 10px;
       flex-wrap: wrap;
       align-items: center;
@@ -262,29 +218,29 @@
 
     .token-input {
       flex: 1;
-      min-width: 220px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      background: rgba(0, 20, 36, 0.38);
+      min-width: 200px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.3);
       color: #ffffff;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       outline: none;
     }
 
     .msg-banner {
       display: none;
-      margin-bottom: 16px;
-      padding: 11px 16px;
-      border-radius: 14px;
-      font-size: 0.88rem;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
       font-weight: 600;
-      background: rgba(46, 213, 115, 0.22);
-      border: 1px solid rgba(120, 255, 200, 0.65);
+      background: rgba(46, 213, 115, 0.2);
+      border: 1px solid rgba(46, 213, 115, 0.6);
     }
     .msg-banner.err {
-      background: rgba(255, 71, 87, 0.25);
-      border-color: rgba(255, 120, 135, 0.75);
+      background: rgba(255, 71, 87, 0.22);
+      border-color: rgba(255, 107, 129, 0.7);
     }
 
     /* প্রগ্রেস বার */
@@ -292,90 +248,63 @@
       width: 100%;
       height: 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
       overflow: hidden;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .progress-fill {
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #7ef9ff, #2ed573, #ffffff);
-      background-size: 200% 100%;
-      animation: shimmer 2s linear infinite;
-      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+      background: linear-gradient(90deg, #38bdf8, #2ed573);
+      transition: width 0.5s ease;
     }
-    .progress-fill.err-bar {
-      background: linear-gradient(90deg, #ff4757, #ff6b81);
-      animation: none;
-    }
-    @keyframes shimmer {
-      0% { background-position: 0% 0%; }
-      100% { background-position: 200% 0%; }
-    }
+    .progress-fill.err-bar { background: linear-gradient(90deg, #ff4757, #ff6b81); }
 
-    /* ৫টি ধাপের প্রফেশনাল কার্ড (অফিসিয়াল লোগোসহ) */
+    /* ৫টি ধাপের কার্ড (অফিসিয়াল লোগোসহ) */
     .steps {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 14px;
-      margin-bottom: 22px;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
     }
 
     .step {
       position: relative;
-      padding: 18px 12px 16px;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 16px 10px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       text-align: center;
-      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .step:hover {
-      transform: translateY(-4px);
-      background: rgba(255, 255, 255, 0.14);
-      box-shadow: 0 12px 24px rgba(0, 20, 40, 0.24);
-    }
-    .step.done {
-      background: rgba(46, 213, 115, 0.18);
-      border-color: rgba(46, 213, 115, 0.8);
-      box-shadow: 0 0 18px rgba(46, 213, 115, 0.18);
-    }
-    .step.running {
-      background: rgba(255, 211, 42, 0.18);
-      border-color: rgba(255, 211, 42, 0.85);
-      box-shadow: 0 0 20px rgba(255, 211, 42, 0.22);
-    }
-    .step.error {
-      background: rgba(255, 71, 87, 0.22);
-      border-color: rgba(255, 107, 129, 0.88);
-      box-shadow: 0 0 20px rgba(255, 71, 87, 0.22);
-    }
+    .step:hover { transform: translateY(-3px); }
+    .step.done { background: rgba(46, 213, 115, 0.14); border-color: rgba(46, 213, 115, 0.65); }
+    .step.running { background: rgba(255, 211, 42, 0.14); border-color: rgba(255, 211, 42, 0.7); }
+    .step.error { background: rgba(255, 71, 87, 0.18); border-color: rgba(255, 107, 129, 0.75); }
 
-    /* কোণার স্ট্যাটাস ব্যাজ (গ্রিন টিক / লাল ক্রস / স্পিনার) */
     .step-badge {
       position: absolute;
-      top: 10px;
-      right: 10px;
-      width: 24px;
-      height: 24px;
+      top: 8px;
+      right: 8px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.1);
     }
-    .step.done .step-badge { background: #2ed573; color: #052e16; box-shadow: 0 0 10px rgba(46,213,115,0.7); }
-    .step.error .step-badge { background: #ff4757; color: #ffffff; box-shadow: 0 0 10px rgba(255,71,87,0.7); }
+    .step.done .step-badge { background: #2ed573; color: #052e16; }
+    .step.error .step-badge { background: #ff4757; color: #ffffff; }
     .step.running .step-badge { background: transparent; }
 
     .spinner {
-      width: 20px;
-      height: 20px;
-      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.25);
       border-top-color: #ffd32a;
       border-radius: 50%;
       animation: spin 0.75s linear infinite;
@@ -383,62 +312,60 @@
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .brand-logo-wrap {
-      width: 46px;
-      height: 46px;
-      margin: 0 auto 10px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
     }
 
-    .step-name { font-size: 0.85rem; font-weight: 700; line-height: 1.35; }
-    .step-state-text { font-size: 0.74rem; margin-top: 4px; opacity: 0.86; }
+    .step-name { font-size: 0.82rem; font-weight: 700; line-height: 1.35; }
+    .step-state-text { font-size: 0.72rem; margin-top: 3px; opacity: 0.82; }
 
-    /* macOS স্টাইল লাইভ কনসোল */
+    /* লাইভ কনসোল */
     .console-wrap {
-      border-radius: 20px;
-      background: rgba(0, 16, 30, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      background: rgba(0, 10, 20, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       overflow: hidden;
     }
     .console-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 16px;
-      background: rgba(255, 255, 255, 0.06);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      font-size: 0.82rem;
+      padding: 9px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.8rem;
     }
-    .win-dots { display: flex; gap: 7px; align-items: center; }
-    .wd { width: 10px; height: 10px; border-radius: 50%; }
+    .win-dots { display: flex; gap: 6px; align-items: center; }
+    .wd { width: 9px; height: 9px; border-radius: 50%; }
     .wd.r { background: #ff5f56; }
     .wd.y { background: #ffbd2e; }
     .wd.g { background: #27c93f; }
 
     .copy-btn {
-      padding: 4px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      background: rgba(255, 255, 255, 0.12);
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
       color: #fff;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       cursor: pointer;
     }
-    .copy-btn:hover { background: rgba(255, 255, 255, 0.24); }
 
     .logs-box {
-      padding: 15px;
-      max-height: 200px;
+      padding: 13px 15px;
+      max-height: 175px;
       overflow-y: auto;
-      font-size: 0.86rem;
-      line-height: 1.65;
+      font-size: 0.84rem;
+      line-height: 1.6;
     }
-    .log-line { border-bottom: 1px dashed rgba(255, 255, 255, 0.08); padding: 3px 0; }
+    .log-line { border-bottom: 1px dashed rgba(255, 255, 255, 0.07); padding: 2px 0; }
     .log-line:last-child { border-bottom: none; }
 
     .footer-bar {
@@ -446,113 +373,116 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 18px;
+      gap: 10px;
+      margin-top: 16px;
     }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.48);
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       color: #fff;
       text-decoration: none;
       font-weight: 600;
-      font-size: 0.85rem;
-      transition: transform 0.2s ease, background 0.2s ease;
+      font-size: 0.83rem;
     }
-    .btn:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.3); }
-    .refresh-note { font-size: 0.8rem; color: rgba(255, 255, 255, 0.78); }
+    .btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .refresh-note { font-size: 0.78rem; color: rgba(255, 255, 255, 0.68); }
+
+    /* মোবাইল রেসপনসিভ */
+    @media (max-width: 980px) {
+      .stage { flex-direction: column; align-items: center; }
+      .dashboard { width: 100%; }
+      .model-panel { width: 240px; }
+    }
   </style>
 </head>
 <body>
-  <div class="bubble b1"></div>
-  <div class="bubble b2"></div>
-  <div class="bubble b3"></div>
+  <div class="stage">
+    <!-- বামদিকে ড্যাশবোর্ড -->
+    <div class="dashboard">
+      <div class="top-bar">
+        <div class="brand">
+          <div class="brand-icon">💧</div>
+          <div>
+            <div class="brand-title">ভুটান লটারি অটো-বট কন্ট্রোল সেন্টার</div>
+            <div class="brand-sub" id="meta">GitHub থেকে লাইভ ডেটা সিঙ্ক হচ্ছে...</div>
+          </div>
+        </div>
 
-  <div class="dashboard">
-    <!-- হেডার -->
-    <div class="top-bar">
-      <div class="brand">
-        <div class="brand-icon">💧</div>
-        <div>
-          <div class="brand-title">ভুটান লটারি অটো-বট কন্ট্রোল সেন্টার</div>
-          <div class="brand-sub" id="meta">GitHub থেকে লাইভ ডেটা সিঙ্ক হচ্ছে...</div>
+        <div class="header-right">
+          <div class="live-clock" id="ist-clock">🕒 --:--:-- IST</div>
+          <div class="status-pill" id="overall-badge">
+            <span class="pulse-dot"></span>
+            <span id="overall">SYNCING</span>
+          </div>
         </div>
       </div>
 
-      <div class="header-right">
-        <div class="live-clock" id="ist-clock">🕒 --:--:-- IST</div>
-        <div class="status-pill" id="overall-badge">
-          <span class="pulse-dot"></span>
-          <span id="overall">SYNCING</span>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">📅 সর্বশেষ স্লট ও তারিখ</div>
+          <div class="kpi-val" id="kpi-slot">লোড হচ্ছে...</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">⚡ পাইপলাইন ফলাফল</div>
+          <div class="kpi-val" id="kpi-progress">চেক করা হচ্ছে...</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">⏳ পরবর্তী অটো-ড্র বাকি</div>
+          <div class="kpi-val" id="kpi-countdown">হিসাব হচ্ছে...</div>
         </div>
       </div>
-    </div>
 
-    <!-- ৩টি স্ট্যাটাস কার্ড -->
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">📅 সর্বশেষ স্লট ও তারিখ</div>
-        <div class="kpi-val" id="kpi-slot">লোড হচ্ছে...</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">⚡ পাইপলাইন ফলাফল</div>
-        <div class="kpi-val" id="kpi-progress">চেক করা হচ্ছে...</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">⏳ পরবর্তী অটো-ড্র বাকি</div>
-        <div class="kpi-val" id="kpi-countdown">হিসাব হচ্ছে...</div>
-      </div>
-    </div>
+      <div class="control-bar">
+        <select id="slot-select" class="slot-select">
+          <option value="11:55AM">স্লট: ১১:৫৫ AM</option>
+          <option value="4PM">স্লট: ৪:০০ PM</option>
+          <option value="6PM">স্লট: ৬:০০ PM</option>
+        </select>
 
-    <!-- ম্যানুয়াল কন্ট্রোল -->
-    <div class="control-bar">
-      <select id="slot-select" class="slot-select">
-        <option value="11:55AM">স্লট: ১১:৫৫ AM</option>
-        <option value="4PM">স্লট: ৪:০০ PM</option>
-        <option value="6PM">স্লট: ৬:০০ PM</option>
-      </select>
+        <button id="run-btn" class="run-btn" onclick="triggerWorkflow()">🚀 এখনই রান করুন</button>
+        <button class="ghost-btn" onclick="syncAll(true)">🔄 রিফ্রেশ</button>
+        <button id="token-btn" class="ghost-btn ml-auto" onclick="toggleTokenBox()">🔑 Token সেট করুন</button>
 
-      <button id="run-btn" class="run-btn" onclick="triggerWorkflow()">🚀 এখনই রান করুন</button>
-      <button class="ghost-btn" onclick="syncAll(true)">🔄 এখনই রিফ্রেশ</button>
-      <button id="token-btn" class="ghost-btn ml-auto" onclick="toggleTokenBox()">🔑 Token সেট করুন</button>
-
-      <div id="token-box" class="token-box">
-        <input type="password" id="gh-token-input" class="token-input" placeholder="এখানে আপনার GitHub Token পেস্ট করুন (শুধু আপনার ব্রাউজারে সেভ থাকবে)" />
-        <button class="run-btn" onclick="saveToken()">💾 সেভ</button>
-      </div>
-    </div>
-
-    <div id="msg-banner" class="msg-banner"></div>
-
-    <!-- প্রগ্রেস বার -->
-    <div class="progress-wrap">
-      <div class="progress-fill" id="progress-fill"></div>
-    </div>
-
-    <!-- ৫টি ধাপ (অফিসিয়াল ব্র্যান্ড লোগোসহ) -->
-    <div class="steps" id="steps"></div>
-
-    <!-- লাইভ কনসোল -->
-    <div class="console-wrap">
-      <div class="console-head">
-        <div class="win-dots">
-          <span class="wd r"></span><span class="wd y"></span><span class="wd g"></span>
-          <span style="margin-left:8px;font-weight:600;">লাইভ ব্যাকএন্ড লগ</span>
+        <div id="token-box" class="token-box">
+          <input type="password" id="gh-token-input" class="token-input" placeholder="এখানে আপনার GitHub Token পেস্ট করুন" />
+          <button class="run-btn" onclick="saveToken()">💾 সেভ</button>
         </div>
-        <button class="copy-btn" onclick="copyLogs()">📋 লগ কপি</button>
       </div>
-      <div class="logs-box" id="logs">ব্যাকএন্ড লগ লোড হচ্ছে...</div>
+
+      <div id="msg-banner" class="msg-banner"></div>
+
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="steps" id="steps"></div>
+
+      <div class="console-wrap">
+        <div class="console-head">
+          <div class="win-dots">
+            <span class="wd r"></span><span class="wd y"></span><span class="wd g"></span>
+            <span style="margin-left:6px;font-weight:600;">লাইভ ব্যাকএন্ড লগ</span>
+          </div>
+          <button class="copy-btn" onclick="copyLogs()">📋 লগ কপি</button>
+        </div>
+        <div class="logs-box" id="logs">ব্যাকএন্ড লগ লোড হচ্ছে...</div>
+      </div>
+
+      <div class="footer-bar">
+        <div class="actions" id="links"></div>
+        <div class="refresh-note">⚡ GitHub Live Sync: প্রতি ৮ সেকেন্ডে অটো-আপডেট</div>
+      </div>
     </div>
 
-    <!-- ফুটার -->
-    <div class="footer-bar">
-      <div class="actions" id="links"></div>
-      <div class="refresh-note">⚡ GitHub Live Sync: প্রতি ৮ সেকেন্ডে অটো-আপডেট</div>
+    <!-- ডানদিকে শুধুমাত্র PNG মডেল -->
+    <div class="model-panel">
+      <img src="model.png" alt="Host Model" class="model-img" />
     </div>
   </div>
 
@@ -563,13 +493,12 @@
     const TOKEN_KEY = "bhutan_bot_gh_token";
     let latestLogsText = "";
 
-    // ৫টি ধাপের অফিসিয়াল SVG লোগো
     const STEP_LOGOS = {
-      1: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#FF4757"/><path d="M14 2v6h6" fill="#FF8A94"/><text x="6.5" y="18" fill="#FFF" font-size="6.5" font-weight="bold" font-family="sans-serif">PDF</text></svg>`,
-      2: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#4285F4"/><path d="M14 2v6h6" fill="#A1C2FA"/><rect x="7" y="11" width="10" height="1.6" rx="0.8" fill="#FFF"/><rect x="7" y="14.2" width="10" height="1.6" rx="0.8" fill="#FFF"/><rect x="7" y="17.4" width="6.5" height="1.6" rx="0.8" fill="#FFF"/></svg>`,
-      3: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gem" x1="0" y1="0" x2="24" y2="24"><stop offset="0%" stop-color="#4285F4"/><stop offset="50%" stop-color="#9B72CB"/><stop offset="100%" stop-color="#D96570"/></linearGradient></defs><path d="M12 2C12 7.5 16.5 12 22 12C16.5 12 12 16.5 12 22C12 16.5 7.5 12 2 12C7.5 12 12 7.5 12 2Z" fill="url(#gem)"/></svg>`,
-      4: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="2" y="4" width="20" height="16" rx="3" fill="#00D2D3"/><polygon points="10,8.5 16,12 10,15.5" fill="#05263B"/></svg>`,
-      5: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="4" fill="#FF0000"/><polygon points="10,9 15.5,12 10,15" fill="#FFFFFF"/></svg>`
+      1: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#FF4757"/><path d="M14 2v6h6" fill="#FF8A94"/><text x="6.5" y="18" fill="#FFF" font-size="6.5" font-weight="bold" font-family="sans-serif">PDF</text></svg>`,
+      2: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#4285F4"/><path d="M14 2v6h6" fill="#A1C2FA"/><rect x="7" y="11" width="10" height="1.6" rx="0.8" fill="#FFF"/><rect x="7" y="14.2" width="10" height="1.6" rx="0.8" fill="#FFF"/><rect x="7" y="17.4" width="6.5" height="1.6" rx="0.8" fill="#FFF"/></svg>`,
+      3: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gem" x1="0" y1="0" x2="24" y2="24"><stop offset="0%" stop-color="#4285F4"/><stop offset="50%" stop-color="#9B72CB"/><stop offset="100%" stop-color="#D96570"/></linearGradient></defs><path d="M12 2C12 7.5 16.5 12 22 12C16.5 12 12 16.5 12 22C12 16.5 7.5 12 2 12C7.5 12 12 7.5 12 2Z" fill="url(#gem)"/></svg>`,
+      4: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="2" y="4" width="20" height="16" rx="3" fill="#00D2D3"/><polygon points="10,8.5 16,12 10,15.5" fill="#05263B"/></svg>`,
+      5: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="4" fill="#FF0000"/><polygon points="10,9 15.5,12 10,15" fill="#FFFFFF"/></svg>`
     };
 
     function updateClockAndCountdown() {
@@ -673,7 +602,6 @@
       }
     }
 
-    // সরাসরি GitHub Actions API + Raw status.json থেকে দ্রুত সিঙ্ক
     async function syncAll(manual = false) {
       const token = localStorage.getItem(TOKEN_KEY);
       const ghHeaders = { "Accept": "application/vnd.github+json" };
@@ -687,15 +615,12 @@
         );
         if (runRes.ok) {
           const runJson = await runRes.json();
-          if (runJson.workflow_runs && runJson.workflow_runs.length > 0) {
-            ghRun = runJson.workflow_runs[0];
-          }
+          if (runJson.workflow_runs && runJson.workflow_runs.length > 0) ghRun = runJson.workflow_runs[0];
         }
       } catch {}
 
       let data = null;
       try {
-        // GitHub Pages-এর ক্যাশ এড়িয়ে সরাসরি Raw GitHub থেকে দ্রুত আনা
         const rawRes = await fetch(
           `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/dashboard/status.json?t=${Date.now()}`
         );
@@ -711,12 +636,10 @@
 
       if (!data) return;
 
-      // GitHub Actions-এর আসল লাইভ স্ট্যাটাস মিলিয়ে নেওয়া
       let finalStatus = data.overall_status || "READY";
       if (ghRun) {
-        if (ghRun.status === "queued" || ghRun.status === "in_progress") {
-          finalStatus = "RUNNING";
-        } else if (ghRun.status === "completed") {
+        if (ghRun.status === "queued" || ghRun.status === "in_progress") finalStatus = "RUNNING";
+        else if (ghRun.status === "completed") {
           if (ghRun.conclusion === "success") finalStatus = "SUCCESS";
           else if (ghRun.conclusion === "failure" || ghRun.conclusion === "cancelled") finalStatus = "REJECTED";
         }
@@ -732,7 +655,6 @@
       document.getElementById('meta').textContent = `সর্বশেষ আপডেট: ${data.updated_at || 'অপেক্ষমান'}`;
       document.getElementById('kpi-slot').textContent = `${data.slot || '-'} (${data.date || '-'})`;
 
-      // ধাপগুলোর স্ট্যাটাস ঠিক করা (এরর/রিজেক্ট হলে স্পিনার বন্ধ করে লাল ক্রস দেখাবে!)
       const rawSteps = data.steps || [];
       const fixedSteps = rawSteps.map(s => {
         let st = s.state;
@@ -763,7 +685,7 @@
 
         const stateLabel =
           s.state === 'done' ? 'সফল' :
-          s.state === 'error' ? 'রিজেক্টেড / ব্যর্থ' :
+          s.state === 'error' ? 'রিজেক্টেড' :
           s.state === 'running' ? 'চলছে...' : 'অপেক্ষমান';
 
         return `

@@ -1,0 +1,65 @@
+name: Bhutan Lottery Auto Video Bot
+
+on:
+  schedule:
+    - cron: '40 6 * * *'   # 12:10 PM IST (11:55 AM ড্র-এর জন্য)
+    - cron: '45 10 * * *'  # 4:15 PM IST (4:00 PM ড্র-এর জন্য)
+    - cron: '45 12 * * *'  # 6:15 PM IST (6:00 PM ড্র-এর জন্য)
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'কোন স্লট রান করবেন?'
+        required: true
+        default: '11:55AM'
+        type: choice
+        options:
+          - 11:55AM
+          - 4PM
+          - 6PM
+
+permissions:
+  contents: write
+
+jobs:
+  run-bhutan-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install FFmpeg & Dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install -r requirements.txt
+
+      - name: Determine Slot & Run Bot
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          GOOGLE_DOC_ID: ${{ secrets.GOOGLE_DOC_ID }}
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            export LOTTERY_SLOT="${{ github.event.inputs.slot }}"
+          else
+            HOUR=$(TZ="Asia/Kolkata" date +%H)
+            if [ "$HOUR" -lt 14 ]; then export LOTTERY_SLOT="11:55AM"
+            elif [ "$HOUR" -lt 17 ]; then export LOTTERY_SLOT="4PM"
+            else export LOTTERY_SLOT="6PM"; fi
+          fi
+          python bot.py
+
+      - name: Update Live Dashboard Status
+        if: always()
+        run: |
+          git config user.name "Bhutan Lottery Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add dashboard/status.json
+          git commit -m "Update Bhutan lottery dashboard status" || exit 0
+          git push

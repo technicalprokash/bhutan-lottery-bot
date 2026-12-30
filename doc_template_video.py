@@ -252,7 +252,8 @@ def build_video(audio_path):
         return canvas_np[sy:sy + H, 0:W]
 
     out_mp4 = "bhutan_lottery_video.mp4"
-    vid = VideoClip(make_frame, duration=duration).set_audio(audio)
+    base_vid = VideoClip(make_frame, duration=duration)
+    vid = base_vid.with_audio(audio) if hasattr(base_vid, 'with_audio') else base_vid.set_audio(audio)
     vid.write_videofile(out_mp4, fps=fps, codec="libx264", audio_codec="aac", preset="ultrafast", logger=None)
     vid.close()
     audio.close()

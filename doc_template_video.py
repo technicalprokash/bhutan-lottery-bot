@@ -9,7 +9,10 @@ import pymupdf
 import numpy as np
 from PIL import Image
 from moviepy.audio.AudioClip import AudioArrayClip
-from moviepy.editor import AudioFileClip, VideoClip, concatenate_audioclips
+try:
+    from moviepy.editor import AudioFileClip, VideoClip, concatenate_audioclips
+except ImportError:
+    from moviepy import AudioFileClip, VideoClip, concatenate_audioclips
 
 try:
     import edge_tts

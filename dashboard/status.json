@@ -1,10 +1,10 @@
 {
   "date": "30-12-2026",
   "slot": "11:55AM",
-  "updated_at": "04:43:07 PM IST",
+  "updated_at": "04:49:13 PM IST",
   "overall_status": "SUCCESS",
   "pdf_url": "https://www.kanchenjungalottery.com/download/download_pbf/486/1",
-  "youtube_url": "https://www.youtube.com/watch?v=Zfwjl9poA8g",
+  "youtube_url": "https://www.youtube.com/watch?v=A4P2ZQNbbfM",
   "steps": [
     {
       "id": 1,
@@ -33,18 +33,19 @@
     }
   ],
   "logs": [
-    "[16:41:23] অটো-ব্রাউজার চালু করে পেজ খোলা হচ্ছে: https://www.kanchenjungalottery.com/today-result (স্লট: 11:55AM)",
-    "[16:41:31] অফিসিয়াল PDF সফলভাবে ডাউনলোড হয়েছে।",
-    "[16:41:34] Google Docs আপডেট স্কিপ করা হয়েছে (<HttpError 403 when requesting https://docs.googleapis.com/v1/documents/1RB07lr-g_xu4coKA_xrhHP3tXVqB0flJgPZ1oIsNji8:batchUpdate?alt=json returned \"Request had insufficient authentication scopes.\". Details: \"[{'@type': 'type.googleapis.com/google.rpc.ErrorInfo', 'reason': 'ACCESS_TOKEN_SCOPE_INSUFFICIENT', 'domain': 'googleapis.com', 'metadata': {'service': 'docs.googleapis.com', 'method': 'google.apps.docs.v1.DocumentsService.BatchUpdateDocument'}}]\">)।",
-    "[16:41:34] Google Docs রিড স্কিপ করা হয়েছে (<HttpError 403 when requesting https://docs.googleapis.com/v1/documents/1RB07lr-g_xu4coKA_xrhHP3tXVqB0flJgPZ1oIsNji8?alt=json returned \"Request had insufficient authentication scopes.\". Details: \"[{'@type': 'type.googleapis.com/google.rpc.ErrorInfo', 'reason': 'ACCESS_TOKEN_SCOPE_INSUFFICIENT', 'domain': 'googleapis.com', 'metadata': {'service': 'docs.googleapis.com', 'method': 'google.apps.docs.v1.DocumentsService.GetDocument'}}]\">)।",
-    "[16:41:34] সমান্তরালভাবে 120টি ভয়েস সেগমেন্ট তৈরি হচ্ছে...",
-    "[16:41:57] সিঙ্কড ভয়েস তৈরি সম্পন্ন (305.9 সেকেন্ড)।",
-    "[16:43:06] YouTube আপলোড: 14%",
-    "[16:43:06] YouTube আপলোড: 28%",
-    "[16:43:06] YouTube আপলোড: 42%",
-    "[16:43:06] YouTube আপলোড: 57%",
-    "[16:43:06] YouTube আপলোড: 71%",
-    "[16:43:06] YouTube আপলোড: 85%",
-    "[16:43:07] YouTube আপলোড সম্পন্ন: https://www.youtube.com/watch?v=Zfwjl9poA8g"
+    "[16:47:14] অটো-ব্রাউজার চালু করে পেজ খোলা হচ্ছে: https://www.kanchenjungalottery.com/today-result (স্লট: 11:55AM)",
+    "[16:47:19] অফিসিয়াল PDF সফলভাবে ডাউনলোড হয়েছে।",
+    "[16:47:20] gemini-3.5-flash-lite চেষ্টা #1 ব্যর্থ: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+    "[16:47:26] Google Docs আপডেট স্কিপ করা হয়েছে (<HttpError 403 when requesting https://docs.googleapis.com/v1/documents/1RB07lr-g_xu4coKA_xrhHP3tXVqB0flJgPZ1oIsNji8:batchUpdate?alt=json returned \"Request had insufficient authentication scopes.\". Details: \"[{'@type': 'type.googleapis.com/google.rpc.ErrorInfo', 'reason': 'ACCESS_TOKEN_SCOPE_INSUFFICIENT', 'domain': 'googleapis.com', 'metadata': {'service': 'docs.googleapis.com', 'method': 'google.apps.docs.v1.DocumentsService.BatchUpdateDocument'}}]\">)।",
+    "[16:47:26] Google Docs রিড স্কিপ করা হয়েছে (<HttpError 403 when requesting https://docs.googleapis.com/v1/documents/1RB07lr-g_xu4coKA_xrhHP3tXVqB0flJgPZ1oIsNji8?alt=json returned \"Request had insufficient authentication scopes.\". Details: \"[{'@type': 'type.googleapis.com/google.rpc.ErrorInfo', 'reason': 'ACCESS_TOKEN_SCOPE_INSUFFICIENT', 'domain': 'googleapis.com', 'metadata': {'service': 'docs.googleapis.com', 'method': 'google.apps.docs.v1.DocumentsService.GetDocument'}}]\">)।",
+    "[16:47:26] সমান্তরালভাবে 120টি ভয়েস সেগমেন্ট তৈরি হচ্ছে...",
+    "[16:47:47] সিঙ্কড ভয়েস তৈরি সম্পন্ন (307.2 সেকেন্ড)।",
+    "[16:49:11] YouTube আপলোড: 14%",
+    "[16:49:12] YouTube আপলোড: 28%",
+    "[16:49:12] YouTube আপলোড: 43%",
+    "[16:49:12] YouTube আপলোড: 57%",
+    "[16:49:12] YouTube আপলোড: 72%",
+    "[16:49:12] YouTube আপলোড: 86%",
+    "[16:49:13] YouTube আপলোড সম্পন্ন: https://www.youtube.com/watch?v=A4P2ZQNbbfM"
   ]
 }

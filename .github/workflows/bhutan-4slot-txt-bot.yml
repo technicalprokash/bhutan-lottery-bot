@@ -50,7 +50,9 @@ jobs:
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
         run: |
-          python -u upload_youtube.py bhutan_lottery_video.mp4 "ভুটান লটারি রেজাল্ট আপডেট" "স্বয়ংক্রিয়ভাবে আপডেট হওয়া ভুটান লটারি রেজাল্ট।"
+          SLOT_LABEL="${{ inputs.slot }}"
+          [ -z "$SLOT_LABEL" ] && SLOT_LABEL="Auto"
+          python -u upload_youtube.py bhutan_lottery_video.mp4 "ভুটান লটারি রেজাল্ট (${SLOT_LABEL})" "স্বয়ংক্রিয়ভাবে আপডেট হওয়া ভুটান লটারি রেজাল্ট।"
 
       - name: Auto-commit updated TXT files to GitHub
         run: |

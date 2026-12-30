@@ -26,6 +26,14 @@ except ImportError:
 
 IST = ZoneInfo("Asia/Kolkata")
 
+SLOT_META = {
+    "11:50AM": ("১১:৫০ AM", "ভুটান লটারি রেজাল্ট ১১:৫০ AM"),
+    "4:00PM": ("৪:০০ PM", "ভুটান লটারি রেজাল্ট ৪:০০ PM"),
+    "6:00PM": ("৬:০০ PM", "ভুটান লটারি রেজাল্ট ৬:০০ PM"),
+    "8:00PM": ("৮:০০ PM", "ভুটান লটারি রেজাল্ট ৮:০০ PM"),
+}
+
+
 SLOT_URLS = {
     "11:50AM": os.environ.get("PDF_URL_1150", os.environ.get("PDF_URL_1155", os.environ.get("LOTTERY_PDF_URL", ""))).strip(),
     "4:00PM": os.environ.get("PDF_URL_4PM", "").strip(),

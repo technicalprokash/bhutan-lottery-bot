@@ -54,7 +54,7 @@ status_data = {
     "steps": [
         {"id": 1, "name": "অফিসিয়াল PDF ডাউনলোড", "state": "pending"},
         {"id": 2, "name": "Google Docs আপডেট ও রিড", "state": "pending"},
-        {"id": 3, "name": "Doc-ভিত্তিক সম্পূর্ণ বাংলা ভয়েস", "state": "pending"},
+        {"id": 3, "name": "বাংলা + ইংলিশ-নম্বর সিঙ্কড ভয়েস", "state": "pending"},
         {"id": 4, "name": "16:9 ফুল-স্ক্রিন সিঙ্কড হাইলাইট ভিডিও", "state": "pending"},
         {"id": 5, "name": "YouTube অ্যাডভান্সড SEO আপলোড", "state": "pending"},
     ],
@@ -180,7 +180,7 @@ def build_advanced_description(ai_data):
     )
     intro_text = ai_data.get(
         "intro_text",
-        f"আজকের ({TODAY_STR}) ভুটান কাঞ্চনজঙ্ঘা লটারি {SLOT} ড্র-এর অফিশিয়াল রেজাল্ট প্রকাশিত হয়েছে। এই ভিডিওতে ডক ফাইলের প্রতিটি নম্বর অনুযায়ী ফুল-স্ক্রিন ও লাল বক্সে হাইলাইট করে দেখানো হয়েছে।"
+        f"আজকের ({TODAY_STR}) ভুটান কাঞ্চনজঙ্ঘা লটারি {SLOT} ড্র-এর অফিশিয়াল রেজাল্ট প্রকাশিত হয়েছে। Google Docs-এ আপডেট করা সম্পূর্ণ তালিকা অনুযায়ী নম্বরগুলো হাইলাইট করে দেখানো হয়েছে।"
     )
     extra_keywords = ai_data.get("extra_keywords", [])
     extra_kw_lines = "\n".join(f"🔹 {kw}" for kw in extra_keywords[:12]) if extra_keywords else ""
@@ -204,7 +204,7 @@ def build_advanced_description(ai_data):
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 {prize_highlights}
 
-*(ডক ফাইলে থাকা সম্পূর্ণ নম্বরগুলো ক্রমানুসারে পড়ে ও হাইলাইট করে দেখানো হয়েছে।)*
+*(Google Docs-এ আপডেট হওয়া সম্পূর্ণ নম্বরগুলো ক্রমানুসারে পড়ে ও হাইলাইট করে দেখানো হয়েছে।)*
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 🔔 প্রতিদিন সবার আগে রেজাল্ট পেতে যা করবেন:
@@ -292,7 +292,7 @@ def generate_seo_and_doc_summary(client, pdf_text):
 {{
   "intro_text": "YouTube ডেসক্রিপশনের শুরুতে দেওয়ার জন্য ২-৩ লাইনের আকর্ষণীয় ও SEO-সমৃদ্ধ বাংলা ভূমিকা।",
   "prize_highlights": "ডেসক্রিপশনে দেখানোর জন্য সুন্দর সিম্বল (🥇, 🥈, 🥉, 🎫) সহ ১ম, ২য়, ৩য় ও কনসোলেশন পুরস্কারের নম্বরগুলোর পরিষ্কার তালিকা (প্রতিটি আলাদা লাইনে)।",
-  "doc_summary": "Google Docs-এ সেভ করার জন্য তারিখ, স্লট ও সম্পূর্ণ পুরস্কারের নম্বরগুলোর পরিষ্কার তালিকা (প্রতিটি লাইনে ১টি করে অংশ বা নম্বর)।",
+  "doc_summary": "Google Docs-এ সেভ করার জন্য তারিখ ({TODAY_STR}), স্লট ({SLOT}) ও সম্পূর্ণ পুরস্কারের নম্বরগুলোর পরিষ্কার তালিকা (প্রতিটি লাইনে ১টি করে অংশ বা নম্বর)।",
   "yt_title": "YouTube-এর জন্য হাই-CTR ও SEO ফ্রেন্ডলি বাংলা+ইংরেজি টাইটেল (৯৫ অক্ষরের মধ্যে)",
   "extra_keywords": ["আরও ৮-১০টি হাই-সার্চ বাংলা ও ইংরেজি লটারি কিওয়ার্ড"],
   "yt_tags": ["১০-১৫টি সেরা SEO ট্যাগ (বাংলা ও ইংরেজি মিশিয়ে)"]
@@ -394,7 +394,27 @@ def sync_and_read_google_doc(creds, doc_summary, fallback_pdf_text):
     return (doc_summary or fallback_pdf_text).strip()
 
 
-# ---------- ডক ফাইলের লেখা থেকে লাইন ও নম্বর-ভিত্তিক সেগমেন্ট তৈরি ----------
+# ---------- ডক ফাইল থেকে বাংলা কথা ও ইংলিশ নম্বর আলাদা করে সেগমেন্ট তৈরি ----------
+def _split_line_into_speech_parts(line):
+    # লাইনের ভেতরে থাকা নম্বর/কোডগুলোকে (যেমন 85D12345 বা 54321) আলাদা ইংরেজি টোকেন হিসেবে রাখে
+    token_pattern = re.compile(r"[A-Za-z0-9]{3,}")
+    parts = []
+    pos = 0
+    for m in token_pattern.finditer(line):
+        bn_part = line[pos:m.start()].strip(" :.-–—•🔹🎫🥇🥈🥉|")
+        if bn_part:
+            parts.append(("bn", bn_part))
+        tok = m.group(0)
+        # ইংরেজি ভয়েসে প্রতিটি অঙ্ক/কোড স্পষ্ট পড়ার জন্য মাঝখানে স্পেস
+        spoken_en = " ".join(list(tok)) if re.fullmatch(r"\d{4,}", tok) else tok
+        parts.append(("en", spoken_en, tok))
+        pos = m.end()
+    tail_bn = line[pos:].strip(" :.-–—•🔹🎫🥇🥈🥉|")
+    if tail_bn:
+        parts.append(("bn", tail_bn))
+    return parts
+
+
 def build_segments_from_doc_text(doc_text):
     raw_lines = [ln.strip() for ln in re.split(r"[\r\n]+", doc_text) if ln.strip()]
     segments = []
@@ -402,36 +422,57 @@ def build_segments_from_doc_text(doc_text):
     for line in raw_lines:
         if set(line) <= set("=-═━*#_"):
             continue
-        tokens = re.findall(r"[A-Za-z0-9]{4,}", line)
-        if len(tokens) > 1:
-            prefix = re.sub(r"[A-Za-z0-9]{4,}", " ", line).strip(" :.-–—•🔹🎫🥇🥈🥉")
-            if prefix:
-                segments.append({"target_number": tokens[0], "text": f"{prefix}"})
-            for tok in tokens:
-                segments.append({"target_number": tok, "text": f"নম্বর {tok}"})
-        elif len(tokens) == 1:
-            segments.append({"target_number": tokens[0], "text": line})
-        else:
-            segments.append({"target_number": "", "text": line})
+        speech_parts = _split_line_into_speech_parts(line)
+        if not speech_parts:
+            continue
+
+        last_tok = ""
+        for item in speech_parts:
+            if item[0] == "en":
+                last_tok = item[2]
+                segments.append({
+                    "lang": "en",
+                    "text": item[1],
+                    "target_number": item[2],
+                })
+            else:
+                segments.append({
+                    "lang": "bn",
+                    "text": item[1],
+                    "target_number": last_tok,
+                })
 
     if not segments:
         segments.append({
-            "target_number": "",
+            "lang": "bn",
             "text": f"আজ {TODAY_STR} তারিখের ভুটান লটারি {SLOT} রেজাল্ট দেখানো হচ্ছে।",
+            "target_number": "",
         })
     return segments
 
 
-# ---------- ধাপ ৩: ডক ফাইলের সম্পূর্ণ লেখা দিয়ে সিঙ্কড বাংলা ভয়েস তৈরি ----------
-async def _synth_segment_async(text, out_path, voice="bn-IN-BashkarNeural", rate="-4%"):
-    communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate)
-    await communicate.save(out_path)
+# ---------- ধাপ ৩: বাংলা কথা + ইংলিশ নম্বর সিঙ্কড ভয়েস তৈরি ----------
+async def _synth_part_async(text, out_path, lang="bn", rate="-4%"):
+    voices = (
+        ["en-IN-PrabhatNeural", "en-US-GuyNeural"]
+        if lang == "en"
+        else ["bn-IN-BashkarNeural", "bn-BD-PradeepNeural"]
+    )
+    last_err = None
+    for v in voices:
+        try:
+            communicate = edge_tts.Communicate(text=text, voice=v, rate=rate)
+            await communicate.save(out_path)
+            return
+        except Exception as e:
+            last_err = e
+    raise RuntimeError(f"TTS ব্যর্থ ({lang}): {last_err}")
 
 
 def generate_synced_voiceover_from_doc(doc_text):
     set_step(3, "running")
     segments = build_segments_from_doc_text(doc_text)
-    log(f"ডক ফাইলের সম্পূর্ণ লেখা থেকে {len(segments)}টি ভয়েস সেগমেন্ট তৈরি হচ্ছে...")
+    log(f"ডক ফাইলের লেখা থেকে {len(segments)}টি ভয়েস সেগমেন্ট (বাংলা কথা + ইংলিশ নম্বর) তৈরি হচ্ছে...")
 
     timeline = []
     audio_clips = []
@@ -439,15 +480,13 @@ def generate_synced_voiceover_from_doc(doc_text):
 
     for idx, seg in enumerate(segments):
         text = str(seg.get("text", "")).strip()
+        lang = seg.get("lang", "bn")
         target_num = str(seg.get("target_number", "")).strip()
         if not text:
             continue
 
         seg_path = f"seg_{idx}.mp3"
-        try:
-            asyncio.run(_synth_segment_async(text, seg_path, voice="bn-IN-BashkarNeural", rate="-4%"))
-        except Exception:
-            asyncio.run(_synth_segment_async(text, seg_path, voice="bn-BD-PradeepNeural", rate="-4%"))
+        asyncio.run(_synth_part_async(text, seg_path, lang=lang, rate="-4%"))
 
         clip = AudioFileClip(seg_path)
         dur = clip.duration
@@ -456,6 +495,7 @@ def generate_synced_voiceover_from_doc(doc_text):
             "start": current_time,
             "end": current_time + dur,
             "target_number": target_num,
+            "lang": lang,
             "text": text,
         })
         current_time += dur
@@ -471,7 +511,7 @@ def generate_synced_voiceover_from_doc(doc_text):
         c.close()
     combined_audio.close()
 
-    log(f"ডক ফাইলের সম্পূর্ণ ভয়েস তৈরি সম্পন্ন (মোট সময়: {current_time:.1f} সেকেন্ড)।")
+    log(f"বাংলা+ইংলিশ-নম্বর সিঙ্কড ভয়েস তৈরি সম্পন্ন (মোট সময়: {current_time:.1f} সেকেন্ড)।")
     set_step(3, "done")
     return final_audio_path, timeline
 
@@ -518,7 +558,7 @@ def find_matching_box(target_number, pdf_words, used_indices):
 # ---------- ধাপ ৪: 16:9 ফুল-স্ক্রিন সিঙ্কড স্ক্রল ও হাইলাইট ভিডিও ----------
 def create_synced_video(pdf_path, audio_path, timeline):
     set_step(4, "running")
-    log("ডক ফাইলের ভয়েসের সাথে সিঙ্ক করে 16:9 ফুল-স্ক্রিন হাইলাইট ভিডিও তৈরি হচ্ছে...")
+    log("ভয়েসের সাথে সিঙ্ক করে 16:9 ফুল-স্ক্রিন হাইলাইট ভিডিও তৈরি হচ্ছে...")
 
     W, H = 1920, 1080
     doc = fitz.open(pdf_path)
@@ -592,7 +632,7 @@ def create_synced_video(pdf_path, audio_path, timeline):
 
         if active_item is not None:
             box = active_item["box"]
-            frame_boxes[fi] = box
+            frame_boxes[fi] = box if active_item.get("lang") == "en" else None
             if box is not None:
                 by_center = (box[1] + box[3]) / 2.0
                 target_y = min(max(by_center - H * 0.46, 0.0), float(max_scroll))

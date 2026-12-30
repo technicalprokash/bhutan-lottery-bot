@@ -1,15 +1,15 @@
 {
   "date": "30-12-2026",
   "slot": "11:55AM",
-  "updated_at": "12:26:49 PM IST",
+  "updated_at": "12:35:33 PM IST",
   "overall_status": "ERROR",
-  "pdf_url": "",
+  "pdf_url": "https://www.kanchenjungalottery.com/download/download_pbf/486/1",
   "youtube_url": "",
   "steps": [
     {
       "id": 1,
       "name": "অফিসিয়াল PDF ডাউনলোড",
-      "state": "error"
+      "state": "done"
     },
     {
       "id": 2,
@@ -33,7 +33,11 @@
     }
   ],
   "logs": [
-    "[12:26:48] অফিসিয়াল পেজ ভিজিট করা হচ্ছে: https://www.kanchenjungalottery.com/today-result (স্লট: 11:55AM)",
-    "[12:26:49] ত্রুটি: আজকের (30-12-2026) 11:55AM স্লটের কোনো আসল PDF লিংক ওয়েবসাইটে এখনো প্রকাশ হয়নি।"
+    "[12:35:22] অটো-ব্রাউজার চালু করে পেজ খোলা হচ্ছে: https://www.kanchenjungalottery.com/today-result (স্লট: 11:55AM)",
+    "[12:35:30] পেজে মোট 7টি 'PDF FILE' বাটন পাওয়া গেছে।",
+    "[12:35:30] 11:55AM স্লটের সঠিক বাটন চিহ্নিত হয়েছে (বাটন #1)।",
+    "[12:35:32] ফাইল ডাউনলোড সম্পন্ন: MO30122026.pdf",
+    "[12:35:32] অফিসিয়াল PDF সফলভাবে ডাউনলোড ও ভ্যালিডেট হয়েছে।",
+    "[12:35:33] ত্রুটি: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 'NOT_FOUND'}}"
   ]
 }

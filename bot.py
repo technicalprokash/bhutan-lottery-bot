@@ -7,9 +7,10 @@ import asyncio
 import datetime
 import subprocess
 
-import fitz  # PyMuPDF
+import pymupdf  # PyMuPDF
 from PIL import Image
-from moviepy.editor import AudioArrayClip, AudioFileClip, VideoClip, concatenate_audioclips
+from moviepy.audio.AudioClip import AudioArrayClip
+from moviepy.editor import AudioFileClip, VideoClip, concatenate_audioclips
 import numpy as np
 from playwright.sync_api import sync_playwright
 
@@ -167,7 +168,7 @@ def download_bhutan_pdf(slot):
 
 # ---------- PDF টেক্সট এক্সট্রাক্ট ও অ্যাডভান্সড SEO তৈরি ----------
 def extract_pdf_text(pdf_path):
-    doc = fitz.open(pdf_path)
+    doc = pymupdf.open(pdf_path)
     text = "\n".join(page.get_text("text") for page in doc)
     doc.close()
     return text.strip()
@@ -574,7 +575,7 @@ def create_synced_video(pdf_path, audio_path, timeline):
     log("ভয়েসের সাথে সিঙ্ক করে 16:9 ফুল-স্ক্রিন হাইলাইট ভিডিও তৈরি হচ্ছে...")
 
     W, H = 1920, 1080
-    doc = fitz.open(pdf_path)
+    doc = pymupdf.open(pdf_path)
 
     page_images = []
     pdf_words = []
@@ -582,7 +583,7 @@ def create_synced_video(pdf_path, audio_path, timeline):
 
     for page in doc:
         scale = W / page.rect.width
-        pix = page.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False)
+        pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False)
         img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
         if img.width != W:
             img = img.resize((W, int(img.height * (W / img.width))), Image.Resampling.LANCZOS)

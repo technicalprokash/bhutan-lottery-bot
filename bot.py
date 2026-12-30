@@ -53,8 +53,8 @@ status_data = {
     "youtube_url": "",
     "steps": [
         {"id": 1, "name": "অফিসিয়াল PDF ডাউনলোড", "state": "pending"},
-        {"id": 2, "name": "Google Docs আপডেট", "state": "pending"},
-        {"id": 3, "name": "নাম্বার-সিঙ্কড AI বাংলা ভয়েস", "state": "pending"},
+        {"id": 2, "name": "Google Docs আপডেট ও রিড", "state": "pending"},
+        {"id": 3, "name": "Doc-ভিত্তিক সম্পূর্ণ বাংলা ভয়েস", "state": "pending"},
         {"id": 4, "name": "16:9 ফুল-স্ক্রিন সিঙ্কড হাইলাইট ভিডিও", "state": "pending"},
         {"id": 5, "name": "YouTube অ্যাডভান্সড SEO আপলোড", "state": "pending"},
     ],
@@ -165,7 +165,7 @@ def download_bhutan_pdf(slot):
     return pdf_path
 
 
-# ---------- PDF টেক্সট এক্সট্রাক্ট ও অ্যাডভান্সড SEO + সিঙ্কড স্ক্রিপ্ট তৈরি ----------
+# ---------- PDF টেক্সট এক্সট্রাক্ট ও অ্যাডভান্সড SEO তৈরি ----------
 def extract_pdf_text(pdf_path):
     doc = fitz.open(pdf_path)
     text = "\n".join(page.get_text("text") for page in doc)
@@ -180,7 +180,7 @@ def build_advanced_description(ai_data):
     )
     intro_text = ai_data.get(
         "intro_text",
-        f"আজকের ({TODAY_STR}) ভুটান কাঞ্চনজঙ্ঘা লটারি {SLOT} ড্র-এর অফিশিয়াল রেজাল্ট প্রকাশিত হয়েছে। এই ভিডিওতে প্রতিটি বিজয়ী নম্বর ফুল-স্ক্রিন ও লাল বক্সে হাইলাইট করে স্পষ্টভাবে দেখানো হয়েছে।"
+        f"আজকের ({TODAY_STR}) ভুটান কাঞ্চনজঙ্ঘা লটারি {SLOT} ড্র-এর অফিশিয়াল রেজাল্ট প্রকাশিত হয়েছে। এই ভিডিওতে ডক ফাইলের প্রতিটি নম্বর অনুযায়ী ফুল-স্ক্রিন ও লাল বক্সে হাইলাইট করে দেখানো হয়েছে।"
     )
     extra_keywords = ai_data.get("extra_keywords", [])
     extra_kw_lines = "\n".join(f"🔹 {kw}" for kw in extra_keywords[:12]) if extra_keywords else ""
@@ -197,14 +197,14 @@ def build_advanced_description(ai_data):
 📅 তারিখ (Date) : {TODAY_STR} ({TODAY_READABLE})
 ⏰ সময় (Draw Slot) : {SLOT} (IST)
 🎟️ লটারি (Lottery) : Bhutan / Kanchenjunga State Lottery
-📺 রেজাল্ট মোড : 16:9 Full-Screen Auto-Scroll & Live Highlight
+📺 রেজাল্ট মোড : 16:9 Full-Screen Doc-Synced Highlight
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 🏅 প্রধান পুরস্কারের হাইলাইটস (Prize Highlights)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 {prize_highlights}
 
-*(সম্পূর্ণ ও নিখুঁত নম্বর মেলানোর জন্য ভিডিওটি শুরু থেকে শেষ পর্যন্ত মনোযোগ দিয়ে দেখুন।)*
+*(ডক ফাইলে থাকা সম্পূর্ণ নম্বরগুলো ক্রমানুসারে পড়ে ও হাইলাইট করে দেখানো হয়েছে।)*
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 🔔 প্রতিদিন সবার আগে রেজাল্ট পেতে যা করবেন:
@@ -282,35 +282,22 @@ def sanitize_youtube_tags(tag_list):
     return final_tags
 
 
-def generate_bangla_script_and_seo(client, pdf_text):
+def generate_seo_and_doc_summary(client, pdf_text):
     prompt = f"""
-তুমি একজন পেশাদার বাংলা সংবাদ পাঠক ও YouTube SEO এক্সপার্ট। নিচে আজকের ({TODAY_STR}) ভুটান (কাঞ্চনজঙ্ঘা) লটারির {SLOT} ড্র-এর PDF থেকে পাওয়া টেক্সট দেওয়া হলো:
+তুমি একজন YouTube SEO এক্সপার্ট। নিচে আজকের ({TODAY_STR}) ভুটান (কাঞ্চনজঙ্ঘা) লটারির {SLOT} ড্র-এর PDF থেকে পাওয়া টেক্সট দেওয়া হলো:
 
-{pdf_text[:3800]}
+{pdf_text[:4500]}
 
-আমাদের ভিডিওতে **যে নাম্বারটি পড়া হবে, ঠিক সেই নাম্বারটির উপরেই স্ক্রিনে লাল বক্সে হাইলাইট হবে**। তাই নিচের JSON ফরম্যাটে `narration_segments` তৈরি করো (অন্য কোনো লেখা দিও না):
+নিচের JSON ফরম্যাটে উত্তর দাও (অন্য কোনো লেখা দিও না):
 {{
-  "narration_segments": [
-    {{"target_number": "", "text": "নমস্কার দর্শক বন্ধুরা, আজ {TODAY_STR} তারিখের ভুটান কাঞ্চনজঙ্ঘা লটারির {SLOT} ড্র-এর অফিশিয়াল রেজাল্টে আপনাদের স্বাগতম।"}},
-    {{"target_number": "পিডিএফ-এ থাকা ১ম পুরস্কারের হুবহু নম্বর (যেমন 85D 12345 বা 12345)", "text": "প্রথমেই দেখে নেওয়া যাক প্রথম পুরস্কারের বিজয়ী নম্বর। প্রথম পুরস্কার জিতেছে নম্বর ..."}},
-    {{"target_number": "২য় পুরস্কারের ১ম নম্বর", "text": "এবার দ্বিতীয় পুরস্কারের নম্বরগুলো দেখে নিন। প্রথম নম্বরটি হলো ..."}},
-    {{"target_number": "২য় পুরস্কারের ২য় নম্বর", "text": "পরবর্তী নম্বরটি হলো ..."}},
-    {{"target_number": "", "text": "বাকি সব পুরস্কারের নম্বর স্ক্রিনে ধীরে ধীরে দেখানো হচ্ছে, আপনারা মিলিয়ে নিন। প্রতিদিন সবার আগে রেজাল্ট পেতে চ্যানেলটি সাবস্ক্রাইব করে রাখুন। ধন্যবাদ।"}}
-  ],
   "intro_text": "YouTube ডেসক্রিপশনের শুরুতে দেওয়ার জন্য ২-৩ লাইনের আকর্ষণীয় ও SEO-সমৃদ্ধ বাংলা ভূমিকা।",
   "prize_highlights": "ডেসক্রিপশনে দেখানোর জন্য সুন্দর সিম্বল (🥇, 🥈, 🥉, 🎫) সহ ১ম, ২য়, ৩য় ও কনসোলেশন পুরস্কারের নম্বরগুলোর পরিষ্কার তালিকা (প্রতিটি আলাদা লাইনে)।",
-  "doc_summary": "Google Docs-এ সেভ করার জন্য তারিখ, স্লট ও প্রধান পুরস্কারের নম্বরগুলোর পরিষ্কার বাংলা তালিকা।",
-  "yt_title": "YouTube-এর জন্য হাই-CTR ও SEO ফ্রেন্ডলি বাংলা+ইংরেজি টাইটেল (৯৫ অক্ষরের মধ্যে, যেমন: 🔴 Bhutan Lottery Result Today {TODAY_STR} {SLOT} | ভুটান লটারি রেজাল্ট লাইভ)",
+  "doc_summary": "Google Docs-এ সেভ করার জন্য তারিখ, স্লট ও সম্পূর্ণ পুরস্কারের নম্বরগুলোর পরিষ্কার তালিকা (প্রতিটি লাইনে ১টি করে অংশ বা নম্বর)।",
+  "yt_title": "YouTube-এর জন্য হাই-CTR ও SEO ফ্রেন্ডলি বাংলা+ইংরেজি টাইটেল (৯৫ অক্ষরের মধ্যে)",
   "extra_keywords": ["আরও ৮-১০টি হাই-সার্চ বাংলা ও ইংরেজি লটারি কিওয়ার্ড"],
   "yt_tags": ["১০-১৫টি সেরা SEO ট্যাগ (বাংলা ও ইংরেজি মিশিয়ে)"]
 }}
-
-গুরুত্বপূর্ণ নিয়ম:
-1. `narration_segments`-এ মোট ১২ থেকে ১৮টি সেগমেন্ট রাখবে (১টি ইন্ট্রো + ১ম, ২য়, ৩য় ও ৪র্থ পুরস্কারের প্রধান নম্বরগুলো আলাদা আলাদা সেগমেন্টে + ১টি আউট্রো)।
-2. প্রতিটি নাম্বার সেগমেন্টের `target_number`-এ পিডিএফ-এ থাকা **হুবহু ইংরেজি সংখ্যাটি** (যেমন "54321" বা "7890") লিখবে যাতে কোড পিডিএফ-এ ওই নম্বরটির সঠিক জায়গা খুঁজে পায়।
-3. `text`-এ একদম স্পষ্ট, স্বাভাবিক ও আকর্ষণীয় বাংলায় ওই একটিমাত্র নম্বর পড়বে।
 """
-
     models_to_try = [
         "gemini-3.5-flash-lite",
         "gemini-2.5-flash",
@@ -321,7 +308,7 @@ def generate_bangla_script_and_seo(client, pdf_text):
     for model_name in models_to_try:
         for attempt in range(1, 3):
             try:
-                log(f"AI স্ক্রিপ্ট ও SEO তৈরি হচ্ছে ({model_name}, চেষ্টা #{attempt})...")
+                log(f"SEO ও ডক সামারি তৈরি হচ্ছে ({model_name}, চেষ্টা #{attempt})...")
                 response = client.models.generate_content(
                     model=model_name,
                     contents=prompt,
@@ -330,7 +317,6 @@ def generate_bangla_script_and_seo(client, pdf_text):
                 ai_data = json.loads(response.text)
                 ai_data["yt_description"] = build_advanced_description(ai_data)
                 ai_data["yt_tags"] = sanitize_youtube_tags(ai_data.get("yt_tags", []))
-                log(f"সফলভাবে AI স্ক্রিপ্ট ও SEO তৈরি হয়েছে ({model_name})।")
                 return ai_data
             except Exception as e:
                 last_error = e
@@ -351,37 +337,101 @@ def get_google_creds():
     )
 
 
-# ---------- ধাপ ২: Google Docs আপডেট ----------
-def update_google_doc(creds, doc_summary):
+# ---------- ধাপ ২: Google Docs আপডেট ও সম্পূর্ণ টেক্সট পড়া ----------
+def _extract_doc_plain_text(doc_obj):
+    parts = []
+    for element in doc_obj.get("body", {}).get("content", []):
+        paragraph = element.get("paragraph")
+        if not paragraph:
+            continue
+        line_chunks = []
+        for elem in paragraph.get("elements", []):
+            txt = elem.get("textRun", {}).get("content", "")
+            if txt:
+                line_chunks.append(txt)
+        line = "".join(line_chunks).strip()
+        if line:
+            parts.append(line)
+    return "\n".join(parts)
+
+
+def sync_and_read_google_doc(creds, doc_summary, fallback_pdf_text):
     set_step(2, "running")
     if not GOOGLE_DOC_ID:
-        log("GOOGLE_DOC_ID সেট করা নেই, ধাপটি এড়িয়ে যাওয়া হলো।")
+        log("GOOGLE_DOC_ID সেট করা নেই, PDF/সামারি থেকেই সম্পূর্ণ পাঠ্য নেওয়া হচ্ছে।")
         set_step(2, "done")
-        return
+        return (doc_summary or fallback_pdf_text).strip()
 
+    docs_service = None
     try:
         docs_service = build("docs", "v1", credentials=creds)
-        entry = f"\n\n==============================\nতারিখ: {TODAY_STR} | স্লট: {SLOT}\n==============================\n{doc_summary}\n"
+        entry = (
+            f"\n\n==============================\n"
+            f"তারিখ: {TODAY_STR} | স্লট: {SLOT}\n"
+            f"==============================\n{doc_summary}\n"
+        )
         docs_service.documents().batchUpdate(
             documentId=GOOGLE_DOC_ID,
             body={"requests": [{"insertText": {"location": {"index": 1}, "text": entry}}]},
         ).execute()
         log("Google Docs সফলভাবে আপডেট করা হয়েছে।")
     except Exception as e:
-        log(f"সতর্কতা: Google Docs আপডেট করা যায়নি, পরবর্তী ধাপে যাওয়া হচ্ছে: {e}")
+        log(f"সতর্কতা: Google Docs আপডেট করা যায়নি ({e})। বিদ্যমান ডক পড়ার চেষ্টা করা হচ্ছে...")
+
+    try:
+        if docs_service is None:
+            docs_service = build("docs", "v1", credentials=creds)
+        doc_obj = docs_service.documents().get(documentId=GOOGLE_DOC_ID).execute()
+        doc_text = _extract_doc_plain_text(doc_obj)
+        if doc_text.strip():
+            log(f"Google Docs থেকে সম্পূর্ণ লেখা পড়া হয়েছে ({len(doc_text)} অক্ষর)।")
+            set_step(2, "done")
+            return doc_text.strip()
+    except Exception as e:
+        log(f"সতর্কতা: Google Docs থেকে লেখা পড়া যায়নি ({e})।")
 
     set_step(2, "done")
+    return (doc_summary or fallback_pdf_text).strip()
 
 
-# ---------- ধাপ ৩: সেগমেন্ট-বাই-সেগমেন্ট সিঙ্কড বাংলা ভয়েস তৈরি ----------
+# ---------- ডক ফাইলের লেখা থেকে লাইন ও নম্বর-ভিত্তিক সেগমেন্ট তৈরি ----------
+def build_segments_from_doc_text(doc_text):
+    raw_lines = [ln.strip() for ln in re.split(r"[\r\n]+", doc_text) if ln.strip()]
+    segments = []
+
+    for line in raw_lines:
+        if set(line) <= set("=-═━*#_"):
+            continue
+        tokens = re.findall(r"[A-Za-z0-9]{4,}", line)
+        if len(tokens) > 1:
+            prefix = re.sub(r"[A-Za-z0-9]{4,}", " ", line).strip(" :.-–—•🔹🎫🥇🥈🥉")
+            if prefix:
+                segments.append({"target_number": tokens[0], "text": f"{prefix}"})
+            for tok in tokens:
+                segments.append({"target_number": tok, "text": f"নম্বর {tok}"})
+        elif len(tokens) == 1:
+            segments.append({"target_number": tokens[0], "text": line})
+        else:
+            segments.append({"target_number": "", "text": line})
+
+    if not segments:
+        segments.append({
+            "target_number": "",
+            "text": f"আজ {TODAY_STR} তারিখের ভুটান লটারি {SLOT} রেজাল্ট দেখানো হচ্ছে।",
+        })
+    return segments
+
+
+# ---------- ধাপ ৩: ডক ফাইলের সম্পূর্ণ লেখা দিয়ে সিঙ্কড বাংলা ভয়েস তৈরি ----------
 async def _synth_segment_async(text, out_path, voice="bn-IN-BashkarNeural", rate="-4%"):
     communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate)
     await communicate.save(out_path)
 
 
-def generate_synced_voiceover(segments):
+def generate_synced_voiceover_from_doc(doc_text):
     set_step(3, "running")
-    log(f"মোট {len(segments)}টি সেগমেন্টের জন্য নিখুঁত সিঙ্কড বাংলা ভয়েস তৈরি হচ্ছে...")
+    segments = build_segments_from_doc_text(doc_text)
+    log(f"ডক ফাইলের সম্পূর্ণ লেখা থেকে {len(segments)}টি ভয়েস সেগমেন্ট তৈরি হচ্ছে...")
 
     timeline = []
     audio_clips = []
@@ -411,9 +461,9 @@ def generate_synced_voiceover(segments):
         current_time += dur
 
     if not audio_clips:
-        raise RuntimeError("কোনো অডিও সেগমেন্ট তৈরি করা যায়নি।")
+        raise RuntimeError("ডক ফাইল থেকে কোনো অডিও সেগমেন্ট তৈরি করা যায়নি।")
 
-    final_audio_path = "voiceover_synced.mp3"
+    final_audio_path = "voiceover_from_doc.mp3"
     combined_audio = concatenate_audioclips(audio_clips)
     combined_audio.write_audiofile(final_audio_path, fps=24000, logger=None)
 
@@ -421,7 +471,7 @@ def generate_synced_voiceover(segments):
         c.close()
     combined_audio.close()
 
-    log(f"সবগুলো সেগমেন্টের সিঙ্কড বাংলা ভয়েস তৈরি সম্পন্ন (মোট সময়: {current_time:.1f} সেকেন্ড)।")
+    log(f"ডক ফাইলের সম্পূর্ণ ভয়েস তৈরি সম্পন্ন (মোট সময়: {current_time:.1f} সেকেন্ড)।")
     set_step(3, "done")
     return final_audio_path, timeline
 
@@ -468,7 +518,7 @@ def find_matching_box(target_number, pdf_words, used_indices):
 # ---------- ধাপ ৪: 16:9 ফুল-স্ক্রিন সিঙ্কড স্ক্রল ও হাইলাইট ভিডিও ----------
 def create_synced_video(pdf_path, audio_path, timeline):
     set_step(4, "running")
-    log("ভয়েসের সাথে ১০০% সিঙ্ক করে 16:9 ফুল-স্ক্রিন হাইলাইট ভিডিও তৈরি হচ্ছে...")
+    log("ডক ফাইলের ভয়েসের সাথে সিঙ্ক করে 16:9 ফুল-স্ক্রিন হাইলাইট ভিডিও তৈরি হচ্ছে...")
 
     W, H = 1920, 1080
     doc = fitz.open(pdf_path)
@@ -519,7 +569,7 @@ def create_synced_video(pdf_path, audio_path, timeline):
         if box:
             matched_count += 1
 
-    log(f"মোট পেজ: {len(page_images)}টি | ভয়েসের সাথে {matched_count}টি নাম্বার নিখুঁতভাবে সিঙ্ক হয়েছে।")
+    log(f"মোট পেজ: {len(page_images)}টি | ডকের সাথে {matched_count}টি নম্বর সিঙ্ক হয়েছে।")
 
     audio_clip = AudioFileClip(audio_path)
     duration = audio_clip.duration + 0.5
@@ -616,7 +666,7 @@ def create_synced_video(pdf_path, audio_path, timeline):
     video.close()
     audio_clip.close()
 
-    log("16:9 ফুল-স্ক্রিন সিঙ্কড হাইলাইট ভিডিও সফলভাবে তৈরি হয়েছে।")
+    log("16:9 ফুল-স্ক্রিন ডক-সিঙ্কড হাইলাইট ভিডিও সফলভাবে তৈরি হয়েছে।")
     set_step(4, "done")
     return out_path
 
@@ -667,10 +717,10 @@ def main():
 
         pdf_path = download_bhutan_pdf(SLOT)
         pdf_text = extract_pdf_text(pdf_path)
-        seo = generate_bangla_script_and_seo(client, pdf_text)
+        seo = generate_seo_and_doc_summary(client, pdf_text)
 
-        update_google_doc(creds, seo["doc_summary"])
-        audio_path, timeline = generate_synced_voiceover(seo["narration_segments"])
+        doc_text = sync_and_read_google_doc(creds, seo["doc_summary"], pdf_text)
+        audio_path, timeline = generate_synced_voiceover_from_doc(doc_text)
         video_path = create_synced_video(pdf_path, audio_path, timeline)
         upload_to_youtube(creds, video_path, seo)
 

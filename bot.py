@@ -3,6 +3,7 @@ import re
 import sys
 import json
 import time
+import asyncio
 import datetime
 import subprocess
 
@@ -11,6 +12,12 @@ from PIL import Image
 from moviepy.editor import AudioFileClip, VideoClip, concatenate_audioclips
 import numpy as np
 from playwright.sync_api import sync_playwright
+
+try:
+    import edge_tts
+except ImportError:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "edge-tts"])
+    import edge_tts
 
 from google import genai
 from google.genai import types
@@ -304,7 +311,6 @@ def generate_bangla_script_and_seo(client, pdf_text):
 3. `text`-এ একদম স্পষ্ট, স্বাভাবিক ও আকর্ষণীয় বাংলায় ওই একটিমাত্র নম্বর পড়বে।
 """
 
-    # Auto-Retry + ব্যাকআপ মডেল লিস্ট (503 UNAVAILABLE এড়ানোর জন্য)
     models_to_try = [
         "gemini-3.5-flash-lite",
         "gemini-2.5-flash",
@@ -368,11 +374,14 @@ def update_google_doc(creds, doc_summary):
 
 
 # ---------- ধাপ ৩: সেগমেন্ট-বাই-সেগমেন্ট সিঙ্কড বাংলা ভয়েস তৈরি ----------
+async def _synth_segment_async(text, out_path, voice="bn-IN-BashkarNeural", rate="-4%"):
+    communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate)
+    await communicate.save(out_path)
+
+
 def generate_synced_voiceover(segments):
     set_step(3, "running")
     log(f"মোট {len(segments)}টি সেগমেন্টের জন্য নিখুঁত সিঙ্কড বাংলা ভয়েস তৈরি হচ্ছে...")
-
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "edge-tts"])
 
     timeline = []
     audio_clips = []
@@ -385,13 +394,10 @@ def generate_synced_voiceover(segments):
             continue
 
         seg_path = f"seg_{idx}.mp3"
-        subprocess.check_call([
-            "edge-tts",
-            "--voice", "bn-IN-BashkarNeural",
-            "--rate", "-4%",
-            "--text", text,
-            "--write-media", seg_path,
-        ])
+        try:
+            asyncio.run(_synth_segment_async(text, seg_path, voice="bn-IN-BashkarNeural", rate="-4%"))
+        except Exception:
+            asyncio.run(_synth_segment_async(text, seg_path, voice="bn-BD-PradeepNeural", rate="-4%"))
 
         clip = AudioFileClip(seg_path)
         dur = clip.duration
@@ -527,6 +533,7 @@ def create_synced_video(pdf_path, audio_path, timeline):
     for fi in range(total_frames):
         t = fi / fps
         active_item = None
+        active_idx = -1
         for idx, item in enumerate(timeline):
             if item["start"] <= t < item["end"]:
                 active_item = item

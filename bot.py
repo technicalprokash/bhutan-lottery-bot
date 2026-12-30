@@ -9,7 +9,7 @@ import subprocess
 
 import fitz  # PyMuPDF
 from PIL import Image
-from moviepy.editor import AudioFileClip, VideoClip, concatenate_audioclips
+from moviepy.editor import AudioArrayClip, AudioFileClip, VideoClip, concatenate_audioclips
 import numpy as np
 from playwright.sync_api import sync_playwright
 
@@ -148,7 +148,7 @@ def download_bhutan_pdf(slot):
             log(f"ফাইল ডাউনলোড সম্পন্ন: {download.suggested_filename}")
         except Exception as e:
             browser.close()
-            raise RuntimeError(f"বাটনে ক্লিক করার পর PDF ডাউনলোড হয়নি (রেজাল্ট এখনো আপলোড নাও হয়ে থাকতে পারে): {e}")
+            raise RuntimeError(f"বাটনে ক্লিক করার পর PDF ডাউনলোড হয়নি: {e}")
 
         browser.close()
 
@@ -396,21 +396,23 @@ def sync_and_read_google_doc(creds, doc_summary, fallback_pdf_text):
 
 # ---------- ডক ফাইল থেকে বাংলা কথা ও ইংলিশ নম্বর আলাদা করে সেগমেন্ট তৈরি ----------
 def _split_line_into_speech_parts(line):
-    # লাইনের ভেতরে থাকা নম্বর/কোডগুলোকে (যেমন 85D12345 বা 54321) আলাদা ইংরেজি টোকেন হিসেবে রাখে
     token_pattern = re.compile(r"[A-Za-z0-9]{3,}")
     parts = []
     pos = 0
     for m in token_pattern.finditer(line):
-        bn_part = line[pos:m.start()].strip(" :.-–—•🔹🎫🥇🥈🥉|")
-        if bn_part:
+        bn_part = re.sub(r"[^\u0980-\u09FF\s।,!?০-৯]", " ", line[pos:m.start()])
+        bn_part = re.sub(r"\s+", " ", bn_part).strip()
+        if len(re.findall(r"[\u0980-\u09FF]", bn_part)) >= 2:
             parts.append(("bn", bn_part))
+
         tok = m.group(0)
-        # ইংরেজি ভয়েসে প্রতিটি অঙ্ক/কোড স্পষ্ট পড়ার জন্য মাঝখানে স্পেস
         spoken_en = " ".join(list(tok)) if re.fullmatch(r"\d{4,}", tok) else tok
         parts.append(("en", spoken_en, tok))
         pos = m.end()
-    tail_bn = line[pos:].strip(" :.-–—•🔹🎫🥇🥈🥉|")
-    if tail_bn:
+
+    tail_bn = re.sub(r"[^\u0980-\u09FF\s।,!?০-৯]", " ", line[pos:])
+    tail_bn = re.sub(r"\s+", " ", tail_bn).strip()
+    if len(re.findall(r"[\u0980-\u09FF]", tail_bn)) >= 2:
         parts.append(("bn", tail_bn))
     return parts
 
@@ -453,26 +455,30 @@ def build_segments_from_doc_text(doc_text):
 
 # ---------- ধাপ ৩: বাংলা কথা + ইংলিশ নম্বর সিঙ্কড ভয়েস তৈরি ----------
 async def _synth_part_async(text, out_path, lang="bn", rate="-4%"):
+    cleaned = re.sub(r"[\r\n\t]+", " ", str(text)).strip()
+    if not cleaned:
+        return False
+
     voices = (
         ["en-IN-PrabhatNeural", "en-US-GuyNeural"]
         if lang == "en"
         else ["bn-IN-BashkarNeural", "bn-BD-PradeepNeural"]
     )
-    last_err = None
     for v in voices:
         try:
-            communicate = edge_tts.Communicate(text=text, voice=v, rate=rate)
+            communicate = edge_tts.Communicate(text=cleaned, voice=v, rate=rate)
             await communicate.save(out_path)
-            return
-        except Exception as e:
-            last_err = e
-    raise RuntimeError(f"TTS ব্যর্থ ({lang}): {last_err}")
+            if os.path.exists(out_path) and os.path.getsize(out_path) > 200:
+                return True
+        except Exception:
+            continue
+    return False
 
 
 def generate_synced_voiceover_from_doc(doc_text):
     set_step(3, "running")
     segments = build_segments_from_doc_text(doc_text)
-    log(f"ডক ফাইলের লেখা থেকে {len(segments)}টি ভয়েস সেগমেন্ট (বাংলা কথা + ইংলিশ নম্বর) তৈরি হচ্ছে...")
+    log(f"ডক ফাইলের লেখা থেকে {len(segments)}টি ভয়েস সেগমেন্ট তৈরি হচ্ছে...")
 
     timeline = []
     audio_clips = []
@@ -486,10 +492,17 @@ def generate_synced_voiceover_from_doc(doc_text):
             continue
 
         seg_path = f"seg_{idx}.mp3"
-        asyncio.run(_synth_part_async(text, seg_path, lang=lang, rate="-4%"))
+        ok = asyncio.run(_synth_part_async(text, seg_path, lang=lang, rate="-4%"))
 
-        clip = AudioFileClip(seg_path)
-        dur = clip.duration
+        if ok:
+            clip = AudioFileClip(seg_path)
+        else:
+            log(f"সতর্কতা: সেগমেন্ট #{idx} ({lang}) এ অডিও আসেনি, ছোট বিরতি দিয়ে এগোনো হচ্ছে।")
+            silence_dur = 0.6 if lang == "en" else 0.4
+            samples = np.zeros((int(24000 * silence_dur), 2), dtype=np.float32)
+            clip = AudioArrayClip(samples, fps=24000)
+
+        dur = max(0.2, clip.duration)
         audio_clips.append(clip)
         timeline.append({
             "start": current_time,
@@ -511,7 +524,7 @@ def generate_synced_voiceover_from_doc(doc_text):
         c.close()
     combined_audio.close()
 
-    log(f"বাংলা+ইংলিশ-নম্বর সিঙ্কড ভয়েস তৈরি সম্পন্ন (মোট সময়: {current_time:.1f} সেকেন্ড)।")
+    log(f"সিঙ্কড ভয়েস তৈরি সম্পন্ন (মোট সময়: {current_time:.1f} সেকেন্ড)।")
     set_step(3, "done")
     return final_audio_path, timeline
 

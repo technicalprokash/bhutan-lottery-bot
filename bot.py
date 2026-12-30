@@ -1,17 +1,14 @@
 import os
-import re
 import json
 import wave
 import base64
 import datetime
-from urllib.parse import urljoin
 
-import requests
-from bs4 import BeautifulSoup
 import fitz  # PyMuPDF
 from PIL import Image
-from moviepy.editor import ImageClip, AudioFileClip, VideoClip
+from moviepy.editor import AudioFileClip, VideoClip
 import numpy as np
+from playwright.sync_api import sync_playwright
 
 from google import genai
 from google.genai import types
@@ -80,58 +77,78 @@ def set_step(step_id, state):
     save_status()
 
 
-# ---------- ধাপ ১: অফিসিয়াল PDF ডাউনলোড ----------
+# ---------- ধাপ ১: Playwright দিয়ে অটো-ক্লিক করে PDF ডাউনলোড ----------
 def download_bhutan_pdf(slot):
     set_step(1, "running")
-    log(f"অফিসিয়াল পেজ ভিজিট করা হচ্ছে: {OFFICIAL_URL} (স্লট: {slot})")
+    log(f"অটো-ব্রাউজার চালু করে পেজ খোলা হচ্ছে: {OFFICIAL_URL} (স্লট: {slot})")
 
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/125.0 Safari/537.36"
-    }
-    resp = requests.get(OFFICIAL_URL, headers=headers, timeout=30)
-    resp.raise_for_status()
-
-    soup = BeautifulSoup(resp.text, "html.parser")
-    slot_norm = slot.lower().replace(" ", "").replace(":", "")
-
-    candidate_links = []
-    for a in soup.find_all("a", href=True):
-        href = a["href"].strip()
-        if not href or href.lower().startswith("javascript:") or href == "#":
-            continue
-
-        full_url = urljoin(OFFICIAL_URL, href)
-        text = (a.get_text(" ", strip=True) + " " + href).lower()
-        if ".pdf" in href.lower() or "pdf" in text:
-            score = 0
-            if slot_norm in text.replace(" ", "").replace(":", ""):
-                score += 10
-            if "1155" in slot_norm and ("11:55" in text or "1155" in text or "morning" in text):
-                score += 10
-            elif "4pm" in slot_norm and ("4pm" in text or "4:00" in text or "day" in text):
-                score += 10
-            elif "6pm" in slot_norm and ("6pm" in text or "6:00" in text or "evening" in text):
-                score += 10
-            candidate_links.append((score, full_url))
-
-    if not candidate_links:
-        raise RuntimeError(f"আজকের ({TODAY_STR}) {slot} স্লটের কোনো আসল PDF লিংক ওয়েবসাইটে এখনো প্রকাশ হয়নি।")
-
-    candidate_links.sort(key=lambda x: x[0], reverse=True)
-    pdf_url = candidate_links[0][1]
-    status_data["pdf_url"] = pdf_url
-    log(f"PDF লিংক পাওয়া গেছে, ডাউনলোড হচ্ছে: {pdf_url}")
-
-    pdf_resp = requests.get(pdf_url, headers=headers, timeout=40)
-    pdf_resp.raise_for_status()
-    if not pdf_resp.content.startswith(b"%PDF"):
-        raise RuntimeError("ডাউনলোড করা ফাইলটি বৈধ PDF নয় (রেজাল্ট এখনো আপলোড হয়নি)।")
+    slot_upper = slot.upper().replace(" ", "")
+    if "11:55" in slot_upper or "11.55" in slot_upper:
+        keywords = ["11.55", "11:55", "MORNING"]
+        fallback_idx = 0
+    elif "4PM" in slot_upper or "4:00" in slot_upper:
+        keywords = ["4.00", "4:00", "DAY"]
+        fallback_idx = 1
+    else:
+        keywords = ["6.00", "6:00", "8.00", "8:00", "EVENING"]
+        fallback_idx = 2
 
     pdf_path = "result.pdf"
-    with open(pdf_path, "wb") as f:
-        f.write(pdf_resp.content)
 
-    log("অফিসিয়াল PDF সফলভাবে ডাউনলোড হয়েছে।")
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        context = browser.new_context(accept_downloads=True)
+        page = context.new_page()
+
+        page.goto(OFFICIAL_URL, wait_until="networkidle", timeout=60000)
+        page.wait_for_timeout(2000)
+
+        buttons = page.locator("a:has-text('PDF FILE'), button:has-text('PDF FILE')")
+        total_btns = buttons.count()
+        log(f"পেজে মোট {total_btns}টি 'PDF FILE' বাটন পাওয়া গেছে।")
+
+        if total_btns == 0:
+            browser.close()
+            raise RuntimeError("ওয়েবসাইটে কোনো 'PDF FILE' বাটন পাওয়া যায়নি।")
+
+        target_btn = None
+        for i in range(total_btns):
+            btn = buttons.nth(i)
+            parent_text = btn.locator("xpath=..").inner_text().upper()
+            grandparent_text = btn.locator("xpath=../..").inner_text().upper()
+            combined = parent_text + " " + grandparent_text
+            if any(k in combined for k in keywords):
+                target_btn = btn
+                log(f"{slot} স্লটের সঠিক বাটন চিহ্নিত হয়েছে (বাটন #{i + 1})।")
+                break
+
+        if target_btn is None:
+            idx = min(fallback_idx, total_btns - 1)
+            target_btn = buttons.nth(idx)
+            log(f"ফলব্যাক বাটন #{idx + 1} নির্বাচন করা হয়েছে।")
+
+        try:
+            with page.expect_download(timeout=30000) as download_info:
+                target_btn.click()
+            download = download_info.value
+            download.save_as(pdf_path)
+            status_data["pdf_url"] = download.url or OFFICIAL_URL
+            log(f"ফাইল ডাউনলোড সম্পন্ন: {download.suggested_filename}")
+        except Exception as e:
+            browser.close()
+            raise RuntimeError(f"বাটনে ক্লিক করার পর PDF ডাউনলোড হয়নি (রেজাল্ট এখনো আপলোড নাও হয়ে থাকতে পারে): {e}")
+
+        browser.close()
+
+    if not os.path.exists(pdf_path):
+        raise RuntimeError("PDF ফাইল সেভ করা যায়নি।")
+
+    with open(pdf_path, "rb") as f:
+        header = f.read(4)
+    if header != b"%PDF":
+        raise RuntimeError("ডাউনলোড হওয়া ফাইলটি বৈধ PDF নয়।")
+
+    log("অফিসিয়াল PDF সফলভাবে ডাউনলোড ও ভ্যালিডেট হয়েছে।")
     set_step(1, "done")
     return pdf_path
 
@@ -257,7 +274,6 @@ def create_zoom_video(pdf_path, audio_path):
     pix.save(img_path)
     doc.close()
 
-    # 16:9 ক্যানভাসে ফিট করা (1920x1080)
     W, H = 1920, 1080
     src_img = Image.open(img_path).convert("RGB")
     scale = min(W / src_img.width, H / src_img.height)
@@ -272,7 +288,6 @@ def create_zoom_video(pdf_path, audio_path):
     duration = max(10.0, audio_clip.duration + 1.0)
 
     def make_frame(t):
-        # স্মুথ 1.0x থেকে 1.12x জুম অ্যানিমেশন
         zoom = 1.0 + 0.12 * (t / duration)
         crop_w = int(W / zoom)
         crop_h = int(H / zoom)
@@ -310,7 +325,7 @@ def upload_to_youtube(creds, video_path, seo):
             "title": seo.get("yt_title", f"Bhutan Lottery Result Today {TODAY_STR} {SLOT}")[:100],
             "description": seo.get("yt_description", f"Bhutan Lottery Result {TODAY_STR} {SLOT}"),
             "tags": seo.get("yt_tags", ["Bhutan Lottery", "Today Result"]),
-            "categoryId": "25",  # News & Politics
+            "categoryId": "25",
         },
         "status": {
             "privacyStatus": "public",

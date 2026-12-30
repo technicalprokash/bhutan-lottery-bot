@@ -1,8 +1,10 @@
 import os
+import sys
 import json
 import wave
 import base64
 import datetime
+import subprocess
 
 import fitz  # PyMuPDF
 from PIL import Image
@@ -184,7 +186,7 @@ def generate_bangla_script_and_seo(client, pdf_text):
     return json.loads(response.text)
 
 
-# ---------- Google OAuth ক্রেডেনশিয়াল (invalid_scope ফিক্সড) ----------
+# ---------- Google OAuth ক্রেডেনশিয়াল ----------
 def get_google_creds():
     return Credentials(
         token=None,
@@ -212,53 +214,72 @@ def update_google_doc(creds, doc_summary):
         ).execute()
         log("Google Docs সফলভাবে আপডেট করা হয়েছে।")
     except Exception as e:
-        log(f"সতর্কতা: Google Docs আপডেট করা যায়নি (টোকেনে Docs পারমিশন না থাকলে এমন হয়), পরবর্তী ধাপে যাওয়া হচ্ছে: {e}")
+        log(f"সতর্কতা: Google Docs আপডেট করা যায়নি, পরবর্তী ধাপে যাওয়া হচ্ছে: {e}")
 
     set_step(2, "done")
 
 
-# ---------- ধাপ ৩: Gemini AI বাংলা ভয়েস তৈরি (Algenib) ----------
-def generate_voiceover(client, script_text):
+# ---------- ধাপ ৩: বাংলা ভয়েস তৈরি (Gemini v1beta + অটো ব্যাকআপ) ----------
+def generate_voiceover(script_text):
     set_step(3, "running")
-    log("Gemini Algenib ভয়েস ব্যবহার করে বাংলা অডিও তৈরি হচ্ছে...")
+    log("Gemini Algenib ভয়েস (v1beta) ব্যবহার করে বাংলা অডিও তৈরি হচ্ছে...")
 
-    response = client.models.generate_content(
-        model="gemini-2.5-flash-preview-tts",
-        contents=script_text,
-        config=types.GenerateContentConfig(
-            response_modalities=["AUDIO"],
-            speech_config=types.SpeechConfig(
-                voice_config=types.VoiceConfig(
-                    prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Algenib")
-                )
+    # ১) প্রথমে Gemini Algenib TTS চেষ্টা করবে
+    try:
+        tts_client = genai.Client(
+            api_key=GEMINI_API_KEY,
+            http_options={"api_version": "v1beta"},
+        )
+        response = tts_client.models.generate_content(
+            model="gemini-2.5-flash-preview-tts",
+            contents=script_text,
+            config=types.GenerateContentConfig(
+                response_modalities=["AUDIO"],
+                speech_config=types.SpeechConfig(
+                    voice_config=types.VoiceConfig(
+                        prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Algenib")
+                    )
+                ),
             ),
-        ),
-    )
+        )
 
-    audio_bytes = None
-    for part in response.candidates[0].content.parts:
-        if getattr(part, "inline_data", None) and part.inline_data.data:
-            raw = part.inline_data.data
-            audio_bytes = raw if isinstance(raw, bytes) else base64.b64decode(raw)
-            break
+        audio_bytes = None
+        for part in response.candidates[0].content.parts:
+            if getattr(part, "inline_data", None) and part.inline_data.data:
+                raw = part.inline_data.data
+                audio_bytes = raw if isinstance(raw, bytes) else base64.b64decode(raw)
+                break
 
-    if not audio_bytes:
-        raise RuntimeError("Gemini TTS থেকে অডিও ডেটা পাওয়া যায়নি।")
+        if audio_bytes:
+            wav_path = "voiceover.wav"
+            if audio_bytes[:4] == b"RIFF":
+                with open(wav_path, "wb") as f:
+                    f.write(audio_bytes)
+            else:
+                with wave.open(wav_path, "wb") as wf:
+                    wf.setnchannels(1)
+                    wf.setsampwidth(2)
+                    wf.setframerate(24000)
+                    wf.writeframes(audio_bytes)
 
-    wav_path = "voiceover.wav"
-    if audio_bytes[:4] == b"RIFF":
-        with open(wav_path, "wb") as f:
-            f.write(audio_bytes)
-    else:
-        with wave.open(wav_path, "wb") as wf:
-            wf.setnchannels(1)
-            wf.setsampwidth(2)
-            wf.setframerate(24000)
-            wf.writeframes(audio_bytes)
+            log("Gemini Algenib বাংলা ভয়েসওভার সফলভাবে তৈরি হয়েছে।")
+            set_step(3, "done")
+            return wav_path
+    except Exception as e:
+        log(f"Gemini TTS এ সমস্যা হয়েছে ({e}), অটো-ব্যাকআপ বাংলা ভয়েস চালু করা হচ্ছে...")
 
-    log("বাংলা ভয়েসওভার সফলভাবে তৈরি হয়েছে।")
+    # ২) ব্যাকআপ: edge-tts দিয়ে প্রাকৃতিক বাংলা ভয়েস তৈরি
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "edge-tts"])
+    mp3_path = "voiceover.mp3"
+    subprocess.check_call([
+        "edge-tts",
+        "--voice", "bn-IN-BashkarNeural",
+        "--text", script_text,
+        "--write-media", mp3_path,
+    ])
+    log("ব্যাকআপ বাংলা ভয়েসওভার সফলভাবে তৈরি হয়েছে।")
     set_step(3, "done")
-    return wav_path
+    return mp3_path
 
 
 # ---------- ধাপ ৪: 16:9 জুম ও হাইলাইট ভিডিও তৈরি ----------
@@ -360,7 +381,7 @@ def main():
         seo = generate_bangla_script_and_seo(client, pdf_text)
 
         update_google_doc(creds, seo["doc_summary"])
-        audio_path = generate_voiceover(client, seo["voice_script"])
+        audio_path = generate_voiceover(seo["voice_script"])
         video_path = create_zoom_video(pdf_path, audio_path)
         upload_to_youtube(creds, video_path, seo)
 

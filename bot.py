@@ -235,7 +235,7 @@ JSON ফরম্যাটে উত্তর দাও:
   "yt_tags": ["১২টি ট্যাগ"]
 }}
 """
-    for model_name in ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"]:
+    for model_name in ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-flash-latest"]:
         for attempt in range(1, 3):
             try:
                 response = client.models.generate_content(
@@ -250,7 +250,20 @@ JSON ফরম্যাটে উত্তর দাও:
             except Exception as e:
                 log(f"{model_name} চেষ্টা #{attempt} ব্যর্থ: {e}")
                 time.sleep(3)
-    raise RuntimeError("সব AI মডেলেই স্ক্রিপ্ট তৈরি ব্যর্থ হয়েছে।")
+
+    log("সব AI মডেল ব্যর্থ হয়েছে; PDF টেক্সট থেকেই ফলব্যাক SEO ও doc_summary তৈরি করা হচ্ছে।")
+    clean_lines = [ln.strip() for ln in pdf_text.splitlines() if ln.strip()][:80]
+    fallback_data = {
+        "intro_text": f"আজকের ({TODAY_STR}) ভুটান লটারি {SLOT} ড্র-এর অফিশিয়াল রেজাল্ট প্রকাশিত হয়েছে।",
+        "prize_highlights": "\n".join(f"🎫 {ln}" for ln in clean_lines[:10]) or "🎫 বিস্তারিত নম্বর ভিডিওতে দেখুন।",
+        "doc_summary": f"তারিখ: {TODAY_STR}\nস্লট: {SLOT}\n" + "\n".join(clean_lines),
+        "yt_title": f"Bhutan Lottery Result Today {TODAY_STR} {SLOT} | ভুটান লটারি রেজাল্ট"[:95],
+        "extra_keywords": [],
+        "yt_tags": [],
+    }
+    fallback_data["yt_description"] = build_advanced_description(fallback_data)
+    fallback_data["yt_tags"] = sanitize_youtube_tags([])
+    return fallback_data
 
 
 def get_google_creds():

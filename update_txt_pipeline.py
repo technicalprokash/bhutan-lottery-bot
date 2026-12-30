@@ -61,19 +61,58 @@ def detect_slot_ist():
     return "8:00PM"
 
 
+
+def discover_and_download_pdf(url, out_pdf="result.pdf"):
+    if not url:
+        return ""
+    tmp_body = "source_fetch.bin"
+    try:
+        subprocess.check_call(["curl", "-fsSL", "-A", "Mozilla/5.0", "--max-time", "45", url, "-o", tmp_body])
+        data = open(tmp_body, "rb").read()
+        if data.startswith(b"%PDF"):
+            open(out_pdf, "wb").write(data)
+            return out_pdf
+        html = data.decode("utf-8", errors="ignore")
+        pdf_links = re.findall(r'https?://[^"'\s>]+\.pdf(?:\?[^"'\s>]*)?', html, flags=re.I)
+        if not pdf_links:
+            rel_links = re.findall(r'href=["']([^"']*\.pdf[^"']*)["']', html, flags=re.I)
+            base = url.rsplit("/", 1)[0] + "/"
+            pdf_links = [lk if lk.startswith("http") else base + lk.lstrip("/") for lk in rel_links]
+        for cand in pdf_links:
+            try:
+                subprocess.check_call(["curl", "-fsSL", "-A", "Mozilla/5.0", "--max-time", "45", cand, "-o", out_pdf])
+                if open(out_pdf, "rb").read(4) == b"%PDF":
+                    print(f"Downloaded PDF: {cand}", flush=True)
+                    return out_pdf
+            except Exception:
+                continue
+    except Exception as e:
+        print(f"PDF discovery failed: {e}", flush=True)
+    return ""
+
+
+def parse_srt_windows(srt_path="output.srt"):
+    if not os.path.exists(srt_path):
+        return []
+    txt = open(srt_path, "r", encoding="utf-8").read()
+    blocks = re.findall(
+        r"(\d{2}):(\d{2}):(\d{2}),(\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2}),(\d{3})",
+        txt,
+    )
+    wins = []
+    for h1, m1, s1, ms1, h2, m2, s2, ms2 in blocks:
+        t0 = int(h1) * 3600 + int(m1) * 60 + int(s1) + int(ms1) / 1000.0
+        t1 = int(h2) * 3600 + int(m2) * 60 + int(s2) + int(ms2) / 1000.0
+        if t1 > t0:
+            wins.append((t0, t1))
+    return wins
+
+
 def download_slot_pdf(slot):
     url = SLOT_URLS.get(slot, "")
     if not url:
         return ""
-    out_pdf = "result.pdf"
-    try:
-        subprocess.check_call(["curl", "-fsSL", "--max-time", "45", url, "-o", out_pdf])
-        with open(out_pdf, "rb") as f:
-            if f.read(4) == b"%PDF":
-                return out_pdf
-    except Exception as e:
-        print(f"PDF ডাউনলোড স্কিপ ({slot}): {e}", flush=True)
-    return ""
+    return discover_and_download_pdf(url, "result.pdf")
 
 
 def extract_pdf_text(pdf_path="result.pdf"):
@@ -206,40 +245,99 @@ def build_voice_and_srt(full_script):
     return audio_path
 
 
-def build_video(audio_path):
+def build_video(audio_path, slot="AUTO"):
+    from PIL import ImageDraw, ImageFilter
+
     W, H = 1920, 1080
-    imgs = []
+    page_imgs = []
     if os.path.exists("result.pdf"):
         try:
             doc = pymupdf.open("result.pdf")
-            for page in doc:
-                scale = W / page.rect.width
+            for idx, page in enumerate(doc, start=1):
+                scale = max(W / max(page.rect.width, 1), 2.2)
                 pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False)
                 im = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
-                if im.width != W:
-                    im = im.resize((W, int(im.height * (W / im.width))), Image.Resampling.LANCZOS)
-                imgs.append(im)
+                jpg_name = f"result_page_{idx}.jpg"
+                im.save(jpg_name, "JPEG", quality=92)
+                page_imgs.append(im)
             doc.close()
-        except Exception:
-            pass
-    if not imgs:
-        imgs.append(Image.new("RGB", (W, H), (22, 28, 48)))
-    total_h = max(H, sum(i.height for i in imgs))
-    canvas = Image.new("RGB", (W, total_h), (255, 255, 255))
-    y = 0
-    for i in imgs:
-        canvas.paste(i, (0, y))
-        y += i.height
-    canvas_np = np.array(canvas, dtype=np.uint8)
-    max_scroll = max(0, total_h - H)
+            print(f"Saved JPG pages: {len(page_imgs)}", flush=True)
+        except Exception as e:
+            print(f"PDF to JPG error: {e}", flush=True)
+
+    if not page_imgs:
+        fallback = Image.new("RGB", (W, H), (18, 24, 42))
+        d = ImageDraw.Draw(fallback)
+        d.rectangle([40, 40, W - 40, H - 40], outline=(255, 204, 0), width=8)
+        page_imgs.append(fallback)
+
+    # প্রতিটি পাতাকে 16:9 ফুল-জুম (cover) প্রস্থে স্কেল করে একটানা ক্যানভাসে সাজানো
+    scaled_pages = []
+    for im in page_imgs:
+        target_h = max(H, int(round(im.height * (W / max(im.width, 1)))))
+        scaled_pages.append(im.resize((W, target_h), Image.Resampling.LANCZOS))
+
+    total_h = sum(im.height for im in scaled_pages)
+    canvas = np.zeros((total_h, W, 3), dtype=np.uint8)
+    y_cursor = 0
+    band_ranges = []
+    for im in scaled_pages:
+        h = im.height
+        canvas[y_cursor:y_cursor + h, 0:W] = np.array(im, dtype=np.uint8)
+        step = max(360, H // 2)
+        for by in range(y_cursor, y_cursor + h, step):
+            band_ranges.append((by, min(y_cursor + h, by + step)))
+        y_cursor += h
+
     audio = AudioFileClip(audio_path)
-    duration = audio.duration + 0.5
+    duration = max(audio.duration + 0.5, 1.0)
+    srt_wins = parse_srt_windows("output.srt")
+    n_bands = max(1, len(band_ranges))
+
     def make_frame(t):
-        progress = min(max(t / max(duration, 0.1), 0.0), 1.0)
-        sy = int(round(progress * max_scroll))
-        return canvas_np[sy:sy + H, 0:W]
+        if srt_wins:
+            active_idx = 0
+            for i, (t0, t1) in enumerate(srt_wins):
+                if t0 <= t <= t1:
+                    active_idx = i % n_bands
+                    break
+            else:
+                active_idx = min(n_bands - 1, int((t / duration) * n_bands))
+        else:
+            active_idx = min(n_bands - 1, int((t / duration) * n_bands))
+
+        by0, by1 = band_ranges[active_idx]
+        center_y = (by0 + by1) // 2
+
+        # 16:9 ফুল-জুম ক্রপ উইন্ডো (1.25x জুম অনুভূতি)
+        crop_w = int(W / 1.18)
+        crop_h = int(H / 1.18)
+        cx = (W - crop_w) // 2
+        cy = max(0, min(total_h - crop_h, center_y - crop_h // 2))
+        crop_np = canvas[cy:cy + crop_h, cx:cx + crop_w]
+        frame_img = Image.fromarray(crop_np).resize((W, H), Image.Resampling.LANCZOS)
+        frame_np = np.array(frame_img, dtype=np.uint8)
+
+        # হাইলাইট ব্যান্ড (মাঝের অংশ উজ্জ্বল, বাইরের অংশ সামান্য ডিম)
+        band_top = max(80, int(((by0 - cy) / max(crop_h, 1)) * H))
+        band_bot = min(H - 80, int(((by1 - cy) / max(crop_h, 1)) * H))
+        if band_bot <= band_top + 60:
+            band_top, band_bot = H // 4, (H * 3) // 4
+
+        dimmed = (frame_np.astype(np.float32) * 0.62).astype(np.uint8)
+        dimmed[band_top:band_bot, :, :] = frame_np[band_top:band_bot, :, :]
+
+        # গোল্ডেন হাইলাইট বর্ডার ও স্লট ব্যাজ
+        out_img = Image.fromarray(dimmed)
+        draw = ImageDraw.Draw(out_img)
+        draw.rectangle([16, band_top, W - 16, band_bot], outline=(255, 212, 0), width=10)
+        draw.rectangle([28, 24, 540, 92], fill=(15, 23, 42), outline=(255, 212, 0), width=4)
+        draw.text((48, 44), f"BHUTAN LOTTERY | {slot} | 16:9 ZOOM", fill=(255, 230, 90))
+        return np.array(out_img, dtype=np.uint8)
+
     out_mp4 = "bhutan_lottery_video.mp4"
-    vid = VideoClip(make_frame, duration=duration).set_audio(audio)
+    base_vid = VideoClip(make_frame, duration=duration)
+    vid = base_vid.with_audio(audio) if hasattr(base_vid, "with_audio") else base_vid.set_audio(audio)
     vid.write_videofile(out_mp4, fps=24, codec="libx264", audio_codec="aac", preset="ultrafast", logger=None)
     vid.close()
     audio.close()
@@ -256,7 +354,7 @@ def main():
     template_file = "my_template.txt" if os.path.exists("my_template.txt") else "final_template.txt"
     full_script = update_txt_template(template_file, slot, date_label, prizes)
     audio_path = build_voice_and_srt(full_script)
-    video_path = build_video(audio_path)
+    video_path = build_video(audio_path, slot)
     print(json.dumps({"status": "ok", "slot": slot, "audio": audio_path, "video": video_path}, ensure_ascii=False))
 
 

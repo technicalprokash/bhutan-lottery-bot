@@ -1,7 +1,7 @@
 {
   "date": "30-12-2026",
   "slot": "11:55AM",
-  "updated_at": "12:51:01 PM IST",
+  "updated_at": "01:02:29 PM IST",
   "overall_status": "ERROR",
   "pdf_url": "https://www.kanchenjungalottery.com/download/download_pbf/486/1",
   "youtube_url": "",
@@ -33,17 +33,17 @@
     }
   ],
   "logs": [
-    "[12:50:14] অটো-ব্রাউজার চালু করে পেজ খোলা হচ্ছে: https://www.kanchenjungalottery.com/today-result (স্লট: 11:55AM)",
-    "[12:50:18] পেজে মোট 7টি 'PDF FILE' বাটন পাওয়া গেছে।",
-    "[12:50:18] 11:55AM স্লটের সঠিক বাটন চিহ্নিত হয়েছে (বাটন #1)।",
-    "[12:50:20] ফাইল ডাউনলোড সম্পন্ন: MO30122026.pdf",
-    "[12:50:20] অফিসিয়াল PDF সফলভাবে ডাউনলোড ও ভ্যালিডেট হয়েছে।",
-    "[12:50:23] Google Docs সফলভাবে আপডেট করা হয়েছে।",
-    "[12:50:23] Gemini Algenib ভয়েস (v1beta) ব্যবহার করে বাংলা অডিও তৈরি হচ্ছে...",
-    "[12:50:34] Gemini Algenib বাংলা ভয়েসওভার সফলভাবে তৈরি হয়েছে।",
-    "[12:50:35] PDF-কে হাই-রেজোলিউশন ছবিতে কনভার্ট করে 16:9 ভিডিও তৈরি হচ্ছে...",
-    "[12:51:01] 16:9 জুম ও হাইলাইট ভিডিও সফলভাবে তৈরি হয়েছে।",
-    "[12:51:01] YouTube চ্যানেলে ভিডিও আপলোড শুরু হয়েছে...",
-    "[12:51:01] ত্রুটি: <HttpError 403 when requesting None returned \"Request had insufficient authentication scopes.\". Details: \"[{'message': 'Insufficient Permission', 'domain': 'global', 'reason': 'insufficientPermissions'}]\">"
+    "[13:01:48] অটো-ব্রাউজার চালু করে পেজ খোলা হচ্ছে: https://www.kanchenjungalottery.com/today-result (স্লট: 11:55AM)",
+    "[13:01:53] পেজে মোট 7টি 'PDF FILE' বাটন পাওয়া গেছে।",
+    "[13:01:53] 11:55AM স্লটের সঠিক বাটন চিহ্নিত হয়েছে (বাটন #1)।",
+    "[13:01:54] ফাইল ডাউনলোড সম্পন্ন: MO30122026.pdf",
+    "[13:01:54] অফিসিয়াল PDF সফলভাবে ডাউনলোড ও ভ্যালিডেট হয়েছে।",
+    "[13:02:02] Google Docs সফলভাবে আপডেট করা হয়েছে।",
+    "[13:02:02] Gemini Algenib ভয়েস (v1beta) ব্যবহার করে বাংলা অডিও তৈরি হচ্ছে...",
+    "[13:02:13] Gemini Algenib বাংলা ভয়েসওভার সফলভাবে তৈরি হয়েছে।",
+    "[13:02:13] PDF-কে হাই-রেজোলিউশন ছবিতে কনভার্ট করে 16:9 ভিডিও তৈরি হচ্ছে...",
+    "[13:02:28] 16:9 জুম ও হাইলাইট ভিডিও সফলভাবে তৈরি হয়েছে।",
+    "[13:02:28] YouTube চ্যানেলে ভিডিও আপলোড শুরু হয়েছে...",
+    "[13:02:29] ত্রুটি: <HttpError 403 when requesting None returned \"Request had insufficient authentication scopes.\". Details: \"[{'message': 'Insufficient Permission', 'domain': 'global', 'reason': 'insufficientPermissions'}]\">"
   ]
 }

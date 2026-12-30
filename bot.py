@@ -153,7 +153,7 @@ def download_bhutan_pdf(slot):
     return pdf_path
 
 
-# ---------- PDF টেক্সট এক্সট্রাক্ট ও Gemini স্ক্রিপ্ট তৈরি ----------
+# ---------- PDF টেক্সট এক্সট্রাক্ট ও Gemini 3.5 স্ক্রিপ্ট তৈরি ----------
 def extract_pdf_text(pdf_path):
     doc = fitz.open(pdf_path)
     text = "\n".join(page.get_text("text") for page in doc)
@@ -177,7 +177,7 @@ def generate_bangla_script_and_seo(client, pdf_text):
 }}
 """
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=prompt,
         config=types.GenerateContentConfig(response_mime_type="application/json"),
     )

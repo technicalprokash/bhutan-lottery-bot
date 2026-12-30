@@ -1,0 +1,59 @@
+name: Bhutan Lottery Auto Bot
+
+on:
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Lottery slot (e.g. 11:55AM, 4:00PM, 8:00PM)"
+        required: false
+        default: "11:55AM"
+  schedule:
+    - cron: "30 6 * * *"
+    - cron: "35 10 * * *"
+    - cron: "35 14 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  run-bhutan-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg, Dependencies & Playwright
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install edge-tts playwright pymupdf pillow moviepy numpy google-genai google-api-python-client google-auth
+          python -m playwright install chromium
+          python -m playwright install-deps chromium
+
+      - name: Determine Slot & Run Bot
+        env:
+          LOTTERY_SLOT: ${{ github.event.inputs.slot || '11:55AM' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          GOOGLE_DOC_ID: ${{ secrets.GOOGLE_DOC_ID }}
+        run: |
+          echo "Running bot for slot: $LOTTERY_SLOT"
+          python -u bot.py
+
+      - name: Update Live Dashboard Status
+        run: |
+          git config user.name "Bhutan Lottery Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add dashboard/status.json || true
+          git diff --staged --quiet || (git commit -m "Update Bhutan lottery dashboard status" && git push)

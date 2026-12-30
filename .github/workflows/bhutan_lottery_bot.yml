@@ -1,14 +1,14 @@
-name: Bhutan Lottery Auto Video Bot
+name: Bhutan Lottery Auto Bot
 
 on:
   schedule:
-    - cron: '40 6 * * *'   # 12:10 PM IST (11:55 AM ড্র-এর জন্য)
-    - cron: '45 10 * * *'  # 4:15 PM IST (4:00 PM ড্র-এর জন্য)
-    - cron: '45 12 * * *'  # 6:15 PM IST (6:00 PM ড্র-এর জন্য)
+    - cron: '40 6 * * *'   # 12:10 PM IST (11:55 AM Slot)
+    - cron: '45 10 * * *'  # 4:15 PM IST (4:00 PM Slot)
+    - cron: '45 12 * * *'  # 6:15 PM IST (6:00 PM Slot)
   workflow_dispatch:
     inputs:
       slot:
-        description: 'কোন স্লট রান করবেন?'
+        description: 'Lottery Slot'
         required: true
         default: '11:55AM'
         type: choice
@@ -32,10 +32,13 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install FFmpeg & Dependencies
+      - name: Install FFmpeg, Dependencies & Playwright
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
           pip install -r requirements.txt
+          playwright install chromium
+          playwright install-deps chromium
 
       - name: Determine Slot & Run Bot
         env:
@@ -61,5 +64,5 @@ jobs:
           git config user.name "Bhutan Lottery Bot"
           git config user.email "bot@users.noreply.github.com"
           git add dashboard/status.json
-          git commit -m "Update Bhutan lottery dashboard status" || exit 0
+          git diff --staged --quiet || git commit -m "Update Bhutan lottery dashboard status"
           git push

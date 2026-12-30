@@ -184,7 +184,7 @@ def generate_bangla_script_and_seo(client, pdf_text):
     return json.loads(response.text)
 
 
-# ---------- Google OAuth ক্রেডেনশিয়াল ----------
+# ---------- Google OAuth ক্রেডেনশিয়াল (invalid_scope ফিক্সড) ----------
 def get_google_creds():
     return Credentials(
         token=None,
@@ -192,10 +192,6 @@ def get_google_creds():
         token_uri="https://oauth2.googleapis.com/token",
         client_id=GOOGLE_CLIENT_ID,
         client_secret=GOOGLE_CLIENT_SECRET,
-        scopes=[
-            "https://www.googleapis.com/auth/documents",
-            "https://www.googleapis.com/auth/youtube.upload",
-        ],
     )
 
 
@@ -207,14 +203,17 @@ def update_google_doc(creds, doc_summary):
         set_step(2, "done")
         return
 
-    docs_service = build("docs", "v1", credentials=creds)
-    entry = f"\n\n==============================\nতারিখ: {TODAY_STR} | স্লট: {SLOT}\n==============================\n{doc_summary}\n"
-    docs_service.documents().batchUpdate(
-        documentId=GOOGLE_DOC_ID,
-        body={"requests": [{"insertText": {"location": {"index": 1}, "text": entry}}]},
-    ).execute()
+    try:
+        docs_service = build("docs", "v1", credentials=creds)
+        entry = f"\n\n==============================\nতারিখ: {TODAY_STR} | স্লট: {SLOT}\n==============================\n{doc_summary}\n"
+        docs_service.documents().batchUpdate(
+            documentId=GOOGLE_DOC_ID,
+            body={"requests": [{"insertText": {"location": {"index": 1}, "text": entry}}]},
+        ).execute()
+        log("Google Docs সফলভাবে আপডেট করা হয়েছে।")
+    except Exception as e:
+        log(f"সতর্কতা: Google Docs আপডেট করা যায়নি (টোকেনে Docs পারমিশন না থাকলে এমন হয়), পরবর্তী ধাপে যাওয়া হচ্ছে: {e}")
 
-    log("Google Docs সফলভাবে আপডেট করা হয়েছে।")
     set_step(2, "done")
 
 

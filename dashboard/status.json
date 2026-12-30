@@ -1,10 +1,10 @@
 {
   "date": "30-12-2026",
   "slot": "11:55AM",
-  "updated_at": "01:38:15 PM IST",
-  "overall_status": "ERROR",
+  "updated_at": "01:44:05 PM IST",
+  "overall_status": "SUCCESS",
   "pdf_url": "https://www.kanchenjungalottery.com/download/download_pbf/486/1",
-  "youtube_url": "",
+  "youtube_url": "https://www.youtube.com/watch?v=Az-34T4-SUs",
   "steps": [
     {
       "id": 1,
@@ -19,29 +19,35 @@
     {
       "id": 3,
       "name": "নাম্বার-সিঙ্কড AI বাংলা ভয়েস",
-      "state": "error"
+      "state": "done"
     },
     {
       "id": 4,
       "name": "16:9 ফুল-স্ক্রিন সিঙ্কড হাইলাইট ভিডিও",
-      "state": "pending"
+      "state": "done"
     },
     {
       "id": 5,
       "name": "YouTube অ্যাডভান্সড SEO আপলোড",
-      "state": "pending"
+      "state": "done"
     }
   ],
   "logs": [
-    "[13:37:53] অটো-ব্রাউজার চালু করে পেজ খোলা হচ্ছে: https://www.kanchenjungalottery.com/today-result (স্লট: 11:55AM)",
-    "[13:37:58] পেজে মোট 7টি 'PDF FILE' বাটন পাওয়া গেছে।",
-    "[13:37:58] 11:55AM স্লটের সঠিক বাটন চিহ্নিত হয়েছে (বাটন #1)।",
-    "[13:37:59] ফাইল ডাউনলোড সম্পন্ন: MO30122026.pdf",
-    "[13:37:59] অফিসিয়াল PDF সফলভাবে ডাউনলোড ও ভ্যালিডেট হয়েছে।",
-    "[13:37:59] AI স্ক্রিপ্ট ও SEO তৈরি হচ্ছে (gemini-3.5-flash-lite, চেষ্টা #1)...",
-    "[13:38:11] সফলভাবে AI স্ক্রিপ্ট ও SEO তৈরি হয়েছে (gemini-3.5-flash-lite)।",
-    "[13:38:12] সতর্কতা: Google Docs আপডেট করা যায়নি, পরবর্তী ধাপে যাওয়া হচ্ছে: <HttpError 403 when requesting https://docs.googleapis.com/v1/documents/1RB07lr-g_xu4coKA_xrhHP3tXVqB0flJgPZ1oIsNji8:batchUpdate?alt=json returned \"Request had insufficient authentication scopes.\". Details: \"[{'@type': 'type.googleapis.com/google.rpc.ErrorInfo', 'reason': 'ACCESS_TOKEN_SCOPE_INSUFFICIENT', 'domain': 'googleapis.com', 'metadata': {'service': 'docs.googleapis.com', 'method': 'google.apps.docs.v1.DocumentsService.BatchUpdateDocument'}}]\">",
-    "[13:38:12] মোট 13টি সেগমেন্টের জন্য নিখুঁত সিঙ্কড বাংলা ভয়েস তৈরি হচ্ছে...",
-    "[13:38:15] ত্রুটি: Command '['edge-tts', '--voice', 'bn-IN-BashkarNeural', '--rate', '-4%', '--text', 'নমস্কার দর্শক বন্ধুরা, আজ 30-12-2026 তারিখের ভুটান কাঞ্চনজঙ্ঘা লটারির 11:55AM ড্র-এর অফিশিয়াল রেজাল্টে আপনাদের স্বাগতম।', '--write-media', 'seg_0.mp3']' returned non-zero exit status 2."
+    "[13:42:55] অটো-ব্রাউজার চালু করে পেজ খোলা হচ্ছে: https://www.kanchenjungalottery.com/today-result (স্লট: 11:55AM)",
+    "[13:43:01] পেজে মোট 7টি 'PDF FILE' বাটন পাওয়া গেছে।",
+    "[13:43:01] 11:55AM স্লটের সঠিক বাটন চিহ্নিত হয়েছে (বাটন #1)।",
+    "[13:43:03] ফাইল ডাউনলোড সম্পন্ন: MO30122026.pdf",
+    "[13:43:03] অফিসিয়াল PDF সফলভাবে ডাউনলোড ও ভ্যালিডেট হয়েছে।",
+    "[13:43:03] AI স্ক্রিপ্ট ও SEO তৈরি হচ্ছে (gemini-3.5-flash-lite, চেষ্টা #1)...",
+    "[13:43:15] সফলভাবে AI স্ক্রিপ্ট ও SEO তৈরি হয়েছে (gemini-3.5-flash-lite)।",
+    "[13:43:16] সতর্কতা: Google Docs আপডেট করা যায়নি, পরবর্তী ধাপে যাওয়া হচ্ছে: <HttpError 403 when requesting https://docs.googleapis.com/v1/documents/1RB07lr-g_xu4coKA_xrhHP3tXVqB0flJgPZ1oIsNji8:batchUpdate?alt=json returned \"Request had insufficient authentication scopes.\". Details: \"[{'@type': 'type.googleapis.com/google.rpc.ErrorInfo', 'reason': 'ACCESS_TOKEN_SCOPE_INSUFFICIENT', 'domain': 'googleapis.com', 'metadata': {'service': 'docs.googleapis.com', 'method': 'google.apps.docs.v1.DocumentsService.BatchUpdateDocument'}}]\">",
+    "[13:43:16] মোট 13টি সেগমেন্টের জন্য নিখুঁত সিঙ্কড বাংলা ভয়েস তৈরি হচ্ছে...",
+    "[13:43:43] সবগুলো সেগমেন্টের সিঙ্কড বাংলা ভয়েস তৈরি সম্পন্ন (মোট সময়: 83.2 সেকেন্ড)।",
+    "[13:43:43] ভয়েসের সাথে ১০০% সিঙ্ক করে 16:9 ফুল-স্ক্রিন হাইলাইট ভিডিও তৈরি হচ্ছে...",
+    "[13:43:43] মোট পেজ: 1টি | ভয়েসের সাথে 11টি নাম্বার নিখুঁতভাবে সিঙ্ক হয়েছে।",
+    "[13:44:03] 16:9 ফুল-স্ক্রিন সিঙ্কড হাইলাইট ভিডিও সফলভাবে তৈরি হয়েছে।",
+    "[13:44:03] YouTube চ্যানেলে অ্যাডভান্সড SEO টাইটেল, ডেসক্রিপশন ও ট্যাগসহ ভিডিও আপলোড শুরু হয়েছে...",
+    "[13:44:05] YouTube-এ ভিডিও সফলভাবে আপলোড হয়েছে! লিংক: https://www.youtube.com/watch?v=Az-34T4-SUs",
+    "[13:44:05] সবগুলো ধাপ সফলভাবে সম্পন্ন হয়েছে!"
   ]
 }

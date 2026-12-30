@@ -2,14 +2,12 @@ import os
 import re
 import sys
 import json
-import wave
-import base64
 import datetime
 import subprocess
 
 import fitz  # PyMuPDF
 from PIL import Image
-from moviepy.editor import AudioFileClip, VideoClip
+from moviepy.editor import AudioFileClip, VideoClip, concatenate_audioclips
 import numpy as np
 from playwright.sync_api import sync_playwright
 
@@ -48,8 +46,8 @@ status_data = {
     "steps": [
         {"id": 1, "name": "অফিসিয়াল PDF ডাউনলোড", "state": "pending"},
         {"id": 2, "name": "Google Docs আপডেট", "state": "pending"},
-        {"id": 3, "name": "AI বাংলা ভয়েস তৈরি", "state": "pending"},
-        {"id": 4, "name": "16:9 ফুল-স্ক্রিন স্ক্রল ও হাইলাইট ভিডিও", "state": "pending"},
+        {"id": 3, "name": "নাম্বার-সিঙ্কড AI বাংলা ভয়েস", "state": "pending"},
+        {"id": 4, "name": "16:9 ফুল-স্ক্রিন সিঙ্কড হাইলাইট ভিডিও", "state": "pending"},
         {"id": 5, "name": "YouTube অ্যাডভান্সড SEO আপলোড", "state": "pending"},
     ],
     "logs": [],
@@ -159,7 +157,7 @@ def download_bhutan_pdf(slot):
     return pdf_path
 
 
-# ---------- PDF টেক্সট এক্সট্রাক্ট ও অ্যাডভান্সড SEO ডেসক্রিপশন তৈরি ----------
+# ---------- PDF টেক্সট এক্সট্রাক্ট ও অ্যাডভান্সড SEO + সিঙ্কড স্ক্রিপ্ট তৈরি ----------
 def extract_pdf_text(pdf_path):
     doc = fitz.open(pdf_path)
     text = "\n".join(page.get_text("text") for page in doc)
@@ -233,12 +231,10 @@ def build_advanced_description(ai_data):
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 #BhutanLotteryResult #KanchenjungaLottery #BhutanLotteryToday #LotteryResultToday #BhutanLottery{SLOT.replace(':', '').replace(' ', '')} #ভুটান_লটারি_রেজাল্ট #কাঞ্চনজঙ্ঘা_লটারি #আজকের_লটারি_রেজাল্ট #LotterySambad #TodayLotteryResult #BhutanStateLottery #LotteryLive #MorningLotteryResult #DayLotteryResult #EveningLotteryResult #LotteryNewsBangla #OfficialLotteryResult
 """
-    # YouTube ডেসক্রিপশন লিমিট সর্বোচ্চ ৫০০০ অক্ষর
     return desc.strip()[:4950]
 
 
 def sanitize_youtube_tags(tag_list):
-    # YouTube ট্যাগস মোট ৫০০ অক্ষরের মধ্যে রাখতে হবে
     base_tags = [
         f"Bhutan Lottery Result {TODAY_STR}",
         f"Bhutan Lottery {SLOT}",
@@ -269,7 +265,6 @@ def sanitize_youtube_tags(tag_list):
     final_tags = []
     total_chars = 0
     for t in combined:
-        # প্রতিটি ট্যাগের সাথে কমা/কোটেশন মিলিয়ে নিরাপদ হিসাব
         cost = len(t) + 3
         if total_chars + cost <= 480:
             final_tags.append(t)
@@ -285,9 +280,15 @@ def generate_bangla_script_and_seo(client, pdf_text):
 
 {pdf_text[:3800]}
 
-নিচের JSON ফরম্যাটে উত্তর দাও (অন্য কোনো লেখা দিও না):
+আমাদের ভিডিওতে **যে নাম্বারটি পড়া হবে, ঠিক সেই নাম্বারটির উপরেই স্ক্রিনে লাল বক্সে হাইলাইট হবে**। তাই নিচের JSON ফরম্যাটে `narration_segments` তৈরি করো (অন্য কোনো লেখা দিও না):
 {{
-  "voice_script": "বাংলায় ৪৫-৬০ সেকেন্ডের স্পষ্ট ও আকর্ষণীয় রেজাল্ট ঘোষণার স্ক্রিপ্ট। শুরুতে তারিখ ও স্লট বলে ১ম পুরস্কার, ২য় পুরস্কার, ৩য় পুরস্কার ও অন্যান্য পুরস্কারের গুরুত্বপূর্ণ নম্বরগুলো ধীরে ধীরে পড়ে শোনাবে এবং শেষে দর্শকদের স্ক্রিনে হাইলাইট হওয়া সব নম্বর মিলিয়ে নিতে ও চ্যানেল সাবস্ক্রাইব করতে বলবে।",
+  "narration_segments": [
+    {{"target_number": "", "text": "নমস্কার দর্শক বন্ধুরা, আজ {TODAY_STR} তারিখের ভুটান কাঞ্চনজঙ্ঘা লটারির {SLOT} ড্র-এর অফিশিয়াল রেজাল্টে আপনাদের স্বাগতম।"}},
+    {{"target_number": "পিডিএফ-এ থাকা ১ম পুরস্কারের হুবহু নম্বর (যেমন 85D 12345 বা 12345)", "text": "প্রথমেই দেখে নেওয়া যাক প্রথম পুরস্কারের বিজয়ী নম্বর। প্রথম পুরস্কার জিতেছে নম্বর ..."}},
+    {{"target_number": "২য় পুরস্কারের ১ম নম্বর", "text": "এবার দ্বিতীয় পুরস্কারের নম্বরগুলো দেখে নিন। প্রথম নম্বরটি হলো ..."}},
+    {{"target_number": "২য় পুরস্কারের ২য় নম্বর", "text": "পরবর্তী নম্বরটি হলো ..."}},
+    {{"target_number": "", "text": "বাকি সব পুরস্কারের নম্বর স্ক্রিনে ধীরে ধীরে দেখানো হচ্ছে, আপনারা মিলিয়ে নিন। প্রতিদিন সবার আগে রেজাল্ট পেতে চ্যানেলটি সাবস্ক্রাইব করে রাখুন। ধন্যবাদ।"}}
+  ],
   "intro_text": "YouTube ডেসক্রিপশনের শুরুতে দেওয়ার জন্য ২-৩ লাইনের আকর্ষণীয় ও SEO-সমৃদ্ধ বাংলা ভূমিকা।",
   "prize_highlights": "ডেসক্রিপশনে দেখানোর জন্য সুন্দর সিম্বল (🥇, 🥈, 🥉, 🎫) সহ ১ম, ২য়, ৩য় ও কনসোলেশন পুরস্কারের নম্বরগুলোর পরিষ্কার তালিকা (প্রতিটি আলাদা লাইনে)।",
   "doc_summary": "Google Docs-এ সেভ করার জন্য তারিখ, স্লট ও প্রধান পুরস্কারের নম্বরগুলোর পরিষ্কার বাংলা তালিকা।",
@@ -295,6 +296,11 @@ def generate_bangla_script_and_seo(client, pdf_text):
   "extra_keywords": ["আরও ৮-১০টি হাই-সার্চ বাংলা ও ইংরেজি লটারি কিওয়ার্ড"],
   "yt_tags": ["১০-১৫টি সেরা SEO ট্যাগ (বাংলা ও ইংরেজি মিশিয়ে)"]
 }}
+
+গুরুত্বপূর্ণ নিয়ম:
+1. `narration_segments`-এ মোট ১২ থেকে ১৮টি সেগমেন্ট রাখবে (১টি ইন্ট্রো + ১ম, ২য়, ৩য় ও ৪র্থ পুরস্কারের প্রধান নম্বরগুলো আলাদা আলাদা সেগমেন্টে + ১টি আউট্রো)।
+2. প্রতিটি নাম্বার সেগমেন্টের `target_number`-এ পিডিএফ-এ থাকা **হুবহু ইংরেজি সংখ্যাটি** (যেমন "54321" বা "7890") লিখবে যাতে কোড পিডিএফ-এ ওই নম্বরটির সঠিক জায়গা খুঁজে পায়।
+3. `text`-এ একদম স্পষ্ট, স্বাভাবিক ও আকর্ষণীয় বাংলায় ওই একটিমাত্র নম্বর পড়বে।
 """
     response = client.models.generate_content(
         model="gemini-3.5-flash-lite",
@@ -340,80 +346,114 @@ def update_google_doc(creds, doc_summary):
     set_step(2, "done")
 
 
-# ---------- ধাপ ৩: বাংলা ভয়েস তৈরি (Gemini v1beta + অটো ব্যাকআপ) ----------
-def generate_voiceover(script_text):
+# ---------- ধাপ ৩: সেগমেন্ট-বাই-সেগমেন্ট সিঙ্কড বাংলা ভয়েস তৈরি ----------
+def generate_synced_voiceover(segments):
     set_step(3, "running")
-    log("Gemini Algenib ভয়েস (v1beta) ব্যবহার করে বাংলা অডিও তৈরি হচ্ছে...")
-
-    try:
-        tts_client = genai.Client(
-            api_key=GEMINI_API_KEY,
-            http_options={"api_version": "v1beta"},
-        )
-        response = tts_client.models.generate_content(
-            model="gemini-2.5-flash-preview-tts",
-            contents=script_text,
-            config=types.GenerateContentConfig(
-                response_modalities=["AUDIO"],
-                speech_config=types.SpeechConfig(
-                    voice_config=types.VoiceConfig(
-                        prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Algenib")
-                    )
-                ),
-            ),
-        )
-
-        audio_bytes = None
-        for part in response.candidates[0].content.parts:
-            if getattr(part, "inline_data", None) and part.inline_data.data:
-                raw = part.inline_data.data
-                audio_bytes = raw if isinstance(raw, bytes) else base64.b64decode(raw)
-                break
-
-        if audio_bytes:
-            wav_path = "voiceover.wav"
-            if audio_bytes[:4] == b"RIFF":
-                with open(wav_path, "wb") as f:
-                    f.write(audio_bytes)
-            else:
-                with wave.open(wav_path, "wb") as wf:
-                    wf.setnchannels(1)
-                    wf.setsampwidth(2)
-                    wf.setframerate(24000)
-                    wf.writeframes(audio_bytes)
-
-            log("Gemini Algenib বাংলা ভয়েসওভার সফলভাবে তৈরি হয়েছে।")
-            set_step(3, "done")
-            return wav_path
-    except Exception as e:
-        log(f"Gemini TTS এ সমস্যা হয়েছে ({e}), অটো-ব্যাকআপ বাংলা ভয়েস চালু করা হচ্ছে...")
+    log(f"মোট {len(segments)}টি সেগমেন্টের জন্য নিখুঁত সিঙ্কড বাংলা ভয়েস তৈরি হচ্ছে...")
 
     subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "edge-tts"])
-    mp3_path = "voiceover.mp3"
-    subprocess.check_call([
-        "edge-tts",
-        "--voice", "bn-IN-BashkarNeural",
-        "--text", script_text,
-        "--write-media", mp3_path,
-    ])
-    log("ব্যাকআপ বাংলা ভয়েসওভার সফলভাবে তৈরি হয়েছে।")
+
+    timeline = []
+    audio_clips = []
+    current_time = 0.0
+
+    for idx, seg in enumerate(segments):
+        text = str(seg.get("text", "")).strip()
+        target_num = str(seg.get("target_number", "")).strip()
+        if not text:
+            continue
+
+        seg_path = f"seg_{idx}.mp3"
+        subprocess.check_call([
+            "edge-tts",
+            "--voice", "bn-IN-BashkarNeural",
+            "--rate", "-4%",
+            "--text", text,
+            "--write-media", seg_path,
+        ])
+
+        clip = AudioFileClip(seg_path)
+        dur = clip.duration
+        audio_clips.append(clip)
+        timeline.append({
+            "start": current_time,
+            "end": current_time + dur,
+            "target_number": target_num,
+            "text": text,
+        })
+        current_time += dur
+
+    if not audio_clips:
+        raise RuntimeError("কোনো অডিও সেগমেন্ট তৈরি করা যায়নি।")
+
+    final_audio_path = "voiceover_synced.mp3"
+    combined_audio = concatenate_audioclips(audio_clips)
+    combined_audio.write_audiofile(final_audio_path, fps=24000, logger=None)
+
+    for c in audio_clips:
+        c.close()
+    combined_audio.close()
+
+    log(f"সবগুলো সেগমেন্টের সিঙ্কড বাংলা ভয়েস তৈরি সম্পন্ন (মোট সময়: {current_time:.1f} সেকেন্ড)।")
     set_step(3, "done")
-    return mp3_path
+    return final_audio_path, timeline
 
 
-# ---------- ধাপ ৪: 16:9 ফুল-স্ক্রিন স্মুথ স্ক্রল ও প্রতিটি নাম্বার হাইলাইট ভিডিও ----------
-def create_zoom_video(pdf_path, audio_path):
+# ---------- পিডিএফ-এ নির্দিষ্ট নাম্বারের অবস্থান (Box) খোঁজা ----------
+def find_matching_box(target_number, pdf_words, used_indices):
+    if not target_number:
+        return None
+
+    clean_target = re.sub(r"[^A-Za-z0-9]", "", target_number).upper()
+    digits_only = re.sub(r"\D", "", target_number)
+
+    if not clean_target and not digits_only:
+        return None
+
+    # ১) প্রথমে একদম হুবহু ম্যাচ খোঁজা
+    for i, w in enumerate(pdf_words):
+        if i in used_indices:
+            continue
+        w_clean = re.sub(r"[^A-Za-z0-9]", "", w["text"]).upper()
+        if clean_target and w_clean == clean_target:
+            used_indices.add(i)
+            return w["box"]
+
+    # ২) শুধু সংখ্যার (Digits) হুবহু ম্যাচ খোঁজা
+    if len(digits_only) >= 4:
+        for i, w in enumerate(pdf_words):
+            if i in used_indices:
+                continue
+            w_digits = re.sub(r"\D", "", w["text"])
+            if w_digits == digits_only:
+                used_indices.add(i)
+                return w["box"]
+
+        # ৩) শেষ ৪ বা ৫ সংখ্যার ম্যাচ খোঁজা (যদি সিরিজ কোড আলাদা ওয়ার্ডে থাকে)
+        for i, w in enumerate(pdf_words):
+            if i in used_indices:
+                continue
+            w_digits = re.sub(r"\D", "", w["text"])
+            if len(w_digits) >= 4 and (digits_only.endswith(w_digits) or w_digits.endswith(digits_only)):
+                used_indices.add(i)
+                return w["box"]
+
+    return None
+
+
+# ---------- ধাপ ৪: 16:9 ফুল-স্ক্রিন সিঙ্কড স্ক্রল ও হাইলাইট ভিডিও ----------
+def create_synced_video(pdf_path, audio_path, timeline):
     set_step(4, "running")
-    log("PDF-এর সব পেজ 16:9 ফুল-স্ক্রিন সাইজে (1920px চওড়া) সাজিয়ে নাম্বার হাইলাইট ভিডিও তৈরি হচ্ছে...")
+    log("ভয়েসের সাথে ১০০% সিঙ্ক করে 16:9 ফুল-স্ক্রিন হাইলাইট ভিডিও তৈরি হচ্ছে...")
 
     W, H = 1920, 1080
     doc = fitz.open(pdf_path)
 
     page_images = []
-    num_boxes = []
+    pdf_words = []
     y_offset = 0
 
-    for page_idx, page in enumerate(doc):
+    for page in doc:
         scale = W / page.rect.width
         pix = page.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False)
         img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
@@ -431,7 +471,7 @@ def create_zoom_video(pdf_path, audio_path):
                 bx1 = min(W, int(x1 * scale))
                 by1 = int(y1 * scale) + y_offset
                 if bx1 > bx0 and by1 > by0:
-                    num_boxes.append((bx0, by0, bx1, by1))
+                    pdf_words.append({"text": text, "box": (bx0, by0, bx1, by1)})
 
         y_offset += img.height
 
@@ -447,31 +487,59 @@ def create_zoom_video(pdf_path, audio_path):
     base_np = np.array(canvas, dtype=np.uint8)
     max_scroll = max(0, total_h - H)
 
-    num_boxes.sort(key=lambda b: (b[1] // 28, b[0]))
-    log(f"মোট পেজ: {len(page_images)}টি | মোট উচ্চতা: {total_h}px | হাইলাইটের জন্য {len(num_boxes)}টি নাম্বার পাওয়া গেছে।")
+    # প্রতিটি ভয়েস সেগমেন্টের সাথে পিডিএফ-এর সঠিক নাম্বার বক্স ম্যাচ করা
+    used_indices = set()
+    matched_count = 0
+    for item in timeline:
+        box = find_matching_box(item["target_number"], pdf_words, used_indices)
+        item["box"] = box
+        if box:
+            matched_count += 1
+
+    log(f"মোট পেজ: {len(page_images)}টি | ভয়েসের সাথে {matched_count}টি নাম্বার নিখুঁতভাবে সিঙ্ক হয়েছে।")
 
     audio_clip = AudioFileClip(audio_path)
-    duration = max(15.0, audio_clip.duration + 1.5)
+    duration = audio_clip.duration + 0.5
     fps = 24
     total_frames = int(duration * fps) + 2
 
+    # প্রতিটি ফ্রেমের জন্য টার্গেট স্ক্রল পজিশন ও অ্যাক্টিভ বক্স নির্ধারণ
     raw_scrolls = np.zeros(total_frames, dtype=np.float64)
-    lead_in = 1.2
-    lead_out = 1.2
-    active_dur = max(1.0, duration - lead_in - lead_out)
+    frame_boxes = [None] * total_frames
+    last_scroll = 0.0
 
     for fi in range(total_frames):
         t = fi / fps
-        p = min(max((t - lead_in) / active_dur, 0.0), 1.0)
-        if num_boxes:
-            idx = min(int(p * len(num_boxes)), len(num_boxes) - 1)
-            by_center = (num_boxes[idx][1] + num_boxes[idx][3]) / 2.0
-            target_y = min(max(by_center - H * 0.48, 0.0), float(max_scroll))
-            raw_scrolls[fi] = target_y
-        else:
-            raw_scrolls[fi] = p * max_scroll
+        active_item = None
+        for idx, item in enumerate(timeline):
+            if item["start"] <= t < item["end"]:
+                active_item = item
+                active_idx = idx
+                break
 
-    win = max(1, int(fps * 0.9))
+        if active_item is not None:
+            box = active_item["box"]
+            frame_boxes[fi] = box
+            if box is not None:
+                by_center = (box[1] + box[3]) / 2.0
+                target_y = min(max(by_center - H * 0.46, 0.0), float(max_scroll))
+                raw_scrolls[fi] = target_y
+                last_scroll = target_y
+            else:
+                # ইন্ট্রো হলে একদম উপরে, আউট্রো হলে ধীরে ধীরে নিচে স্ক্রল করবে
+                if active_idx == 0:
+                    raw_scrolls[fi] = 0.0
+                    last_scroll = 0.0
+                elif active_idx == len(timeline) - 1:
+                    seg_p = (t - active_item["start"]) / max(0.1, active_item["end"] - active_item["start"])
+                    raw_scrolls[fi] = last_scroll + seg_p * (max_scroll - last_scroll)
+                else:
+                    raw_scrolls[fi] = last_scroll
+        else:
+            raw_scrolls[fi] = last_scroll
+
+    # ঝাঁকুনিহীন স্মুথ ক্যামেরা স্ক্রলের জন্য Moving Average
+    win = max(1, int(fps * 0.7))
     kernel = np.ones(win) / win
     padded = np.pad(raw_scrolls, (win // 2, win - 1 - win // 2), mode="edge")
     smooth_scrolls = np.convolve(padded, kernel, mode="valid")
@@ -486,16 +554,14 @@ def create_zoom_video(pdf_path, audio_path):
         scroll_y = min(max(scroll_y, 0), max_scroll)
 
         frame = base_np[scroll_y:scroll_y + H, 0:W].copy()
-        p = min(max((t - lead_in) / active_dur, 0.0), 1.0)
+        box = frame_boxes[fi]
 
-        if num_boxes:
-            idx = min(int(p * len(num_boxes)), len(num_boxes) - 1)
-            bx0, by0, bx1, by1 = num_boxes[idx]
-
-            sx0 = max(0, bx0 - 10)
-            sx1 = min(W, bx1 + 10)
-            sy0 = max(0, (by0 - scroll_y) - 6)
-            sy1 = min(H, (by1 - scroll_y) + 6)
+        if box is not None:
+            bx0, by0, bx1, by1 = box
+            sx0 = max(0, bx0 - 12)
+            sx1 = min(W, bx1 + 12)
+            sy0 = max(0, (by0 - scroll_y) - 8)
+            sy1 = min(H, (by1 - scroll_y) + 8)
 
             if sy1 > sy0 and sx1 > sx0:
                 ry0 = max(0, sy0 - 4)
@@ -505,21 +571,14 @@ def create_zoom_video(pdf_path, audio_path):
                 ).astype(np.uint8)
 
                 frame[sy0:sy1, sx0:sx1] = (
-                    frame[sy0:sy1, sx0:sx1].astype(np.float32) * 0.58 + box_tint * 0.42
+                    frame[sy0:sy1, sx0:sx1].astype(np.float32) * 0.55 + box_tint * 0.45
                 ).astype(np.uint8)
 
-                bw = 4
+                bw = 5
                 frame[sy0:min(sy0 + bw, sy1), sx0:sx1] = border_color
                 frame[max(sy1 - bw, sy0):sy1, sx0:sx1] = border_color
                 frame[sy0:sy1, sx0:min(sx0 + bw, sx1)] = border_color
                 frame[sy0:sy1, max(sx1 - bw, sx0):sx1] = border_color
-        else:
-            bar_y = int((H * 0.15) + p * (H * 0.70))
-            ry0 = max(0, bar_y - 26)
-            ry1 = min(H, bar_y + 26)
-            frame[ry0:ry1, :] = (
-                frame[ry0:ry1, :].astype(np.float32) * 0.75 + box_tint * 0.25
-            ).astype(np.uint8)
 
         return frame
 
@@ -536,7 +595,7 @@ def create_zoom_video(pdf_path, audio_path):
     video.close()
     audio_clip.close()
 
-    log("16:9 ফুল-স্ক্রিন স্মুথ স্ক্রল ও হাইলাইট ভিডিও সফলভাবে তৈরি হয়েছে।")
+    log("16:9 ফুল-স্ক্রিন সিঙ্কড হাইলাইট ভিডিও সফলভাবে তৈরি হয়েছে।")
     set_step(4, "done")
     return out_path
 
@@ -590,8 +649,8 @@ def main():
         seo = generate_bangla_script_and_seo(client, pdf_text)
 
         update_google_doc(creds, seo["doc_summary"])
-        audio_path = generate_voiceover(seo["voice_script"])
-        video_path = create_zoom_video(pdf_path, audio_path)
+        audio_path, timeline = generate_synced_voiceover(seo["narration_segments"])
+        video_path = create_synced_video(pdf_path, audio_path, timeline)
         upload_to_youtube(creds, video_path, seo)
 
         status_data["overall_status"] = "SUCCESS"

@@ -1,10 +1,10 @@
 {
   "date": "30-12-2026",
   "slot": "11:55AM",
-  "updated_at": "01:17:24 PM IST",
+  "updated_at": "01:25:38 PM IST",
   "overall_status": "SUCCESS",
   "pdf_url": "https://www.kanchenjungalottery.com/download/download_pbf/486/1",
-  "youtube_url": "https://www.youtube.com/watch?v=4WLYoHBqbyE",
+  "youtube_url": "https://www.youtube.com/watch?v=BSR3XWsp6FM",
   "steps": [
     {
       "id": 1,
@@ -23,28 +23,29 @@
     },
     {
       "id": 4,
-      "name": "16:9 জুম ও হাইলাইট ভিডিও",
+      "name": "16:9 ফুল-স্ক্রিন স্ক্রল ও হাইলাইট ভিডিও",
       "state": "done"
     },
     {
       "id": 5,
-      "name": "YouTube SEO আপলোড",
+      "name": "YouTube অ্যাডভান্সড SEO আপলোড",
       "state": "done"
     }
   ],
   "logs": [
-    "[13:16:42] অটো-ব্রাউজার চালু করে পেজ খোলা হচ্ছে: https://www.kanchenjungalottery.com/today-result (স্লট: 11:55AM)",
-    "[13:16:46] পেজে মোট 7টি 'PDF FILE' বাটন পাওয়া গেছে।",
-    "[13:16:46] 11:55AM স্লটের সঠিক বাটন চিহ্নিত হয়েছে (বাটন #1)।",
-    "[13:16:48] ফাইল ডাউনলোড সম্পন্ন: MO30122026.pdf",
-    "[13:16:48] অফিসিয়াল PDF সফলভাবে ডাউনলোড ও ভ্যালিডেট হয়েছে।",
-    "[13:16:50] সতর্কতা: Google Docs আপডেট করা যায়নি, পরবর্তী ধাপে যাওয়া হচ্ছে: <HttpError 403 when requesting https://docs.googleapis.com/v1/documents/1RB07lr-g_xu4coKA_xrhHP3tXVqB0flJgPZ1oIsNji8:batchUpdate?alt=json returned \"Request had insufficient authentication scopes.\". Details: \"[{'@type': 'type.googleapis.com/google.rpc.ErrorInfo', 'reason': 'ACCESS_TOKEN_SCOPE_INSUFFICIENT', 'domain': 'googleapis.com', 'metadata': {'service': 'docs.googleapis.com', 'method': 'google.apps.docs.v1.DocumentsService.BatchUpdateDocument'}}]\">",
-    "[13:16:50] Gemini Algenib ভয়েস (v1beta) ব্যবহার করে বাংলা অডিও তৈরি হচ্ছে...",
-    "[13:17:03] Gemini Algenib বাংলা ভয়েসওভার সফলভাবে তৈরি হয়েছে।",
-    "[13:17:03] PDF-কে হাই-রেজোলিউশন ছবিতে কনভার্ট করে 16:9 ভিডিও তৈরি হচ্ছে...",
-    "[13:17:22] 16:9 জুম ও হাইলাইট ভিডিও সফলভাবে তৈরি হয়েছে।",
-    "[13:17:22] YouTube চ্যানেলে ভিডিও আপলোড শুরু হয়েছে...",
-    "[13:17:24] YouTube-এ ভিডিও সফলভাবে আপলোড হয়েছে! লিংক: https://www.youtube.com/watch?v=4WLYoHBqbyE",
-    "[13:17:24] সবগুলো ধাপ সফলভাবে সম্পন্ন হয়েছে!"
+    "[13:24:31] অটো-ব্রাউজার চালু করে পেজ খোলা হচ্ছে: https://www.kanchenjungalottery.com/today-result (স্লট: 11:55AM)",
+    "[13:24:36] পেজে মোট 7টি 'PDF FILE' বাটন পাওয়া গেছে।",
+    "[13:24:36] 11:55AM স্লটের সঠিক বাটন চিহ্নিত হয়েছে (বাটন #1)।",
+    "[13:24:38] ফাইল ডাউনলোড সম্পন্ন: MO30122026.pdf",
+    "[13:24:38] অফিসিয়াল PDF সফলভাবে ডাউনলোড ও ভ্যালিডেট হয়েছে।",
+    "[13:24:48] সতর্কতা: Google Docs আপডেট করা যায়নি, পরবর্তী ধাপে যাওয়া হচ্ছে: <HttpError 403 when requesting https://docs.googleapis.com/v1/documents/1RB07lr-g_xu4coKA_xrhHP3tXVqB0flJgPZ1oIsNji8:batchUpdate?alt=json returned \"Request had insufficient authentication scopes.\". Details: \"[{'@type': 'type.googleapis.com/google.rpc.ErrorInfo', 'reason': 'ACCESS_TOKEN_SCOPE_INSUFFICIENT', 'domain': 'googleapis.com', 'metadata': {'service': 'docs.googleapis.com', 'method': 'google.apps.docs.v1.DocumentsService.BatchUpdateDocument'}}]\">",
+    "[13:24:48] Gemini Algenib ভয়েস (v1beta) ব্যবহার করে বাংলা অডিও তৈরি হচ্ছে...",
+    "[13:25:14] Gemini Algenib বাংলা ভয়েসওভার সফলভাবে তৈরি হয়েছে।",
+    "[13:25:14] PDF-এর সব পেজ 16:9 ফুল-স্ক্রিন সাইজে (1920px চওড়া) সাজিয়ে নাম্বার হাইলাইট ভিডিও তৈরি হচ্ছে...",
+    "[13:25:14] মোট পেজ: 1টি | মোট উচ্চতা: 2485px | হাইলাইটের জন্য 143টি নাম্বার পাওয়া গেছে।",
+    "[13:25:36] 16:9 ফুল-স্ক্রিন স্মুথ স্ক্রল ও হাইলাইট ভিডিও সফলভাবে তৈরি হয়েছে।",
+    "[13:25:36] YouTube চ্যানেলে অ্যাডভান্সড SEO টাইটেল, ডেসক্রিপশন ও ট্যাগসহ ভিডিও আপলোড শুরু হয়েছে...",
+    "[13:25:38] YouTube-এ ভিডিও সফলভাবে আপলোড হয়েছে! লিংক: https://www.youtube.com/watch?v=BSR3XWsp6FM",
+    "[13:25:38] সবগুলো ধাপ সফলভাবে সম্পন্ন হয়েছে!"
   ]
 }

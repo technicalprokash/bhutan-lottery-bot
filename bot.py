@@ -2,6 +2,7 @@ import os
 import re
 import sys
 import json
+import time
 import datetime
 import subprocess
 
@@ -302,15 +303,35 @@ def generate_bangla_script_and_seo(client, pdf_text):
 2. প্রতিটি নাম্বার সেগমেন্টের `target_number`-এ পিডিএফ-এ থাকা **হুবহু ইংরেজি সংখ্যাটি** (যেমন "54321" বা "7890") লিখবে যাতে কোড পিডিএফ-এ ওই নম্বরটির সঠিক জায়গা খুঁজে পায়।
 3. `text`-এ একদম স্পষ্ট, স্বাভাবিক ও আকর্ষণীয় বাংলায় ওই একটিমাত্র নম্বর পড়বে।
 """
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=prompt,
-        config=types.GenerateContentConfig(response_mime_type="application/json"),
-    )
-    ai_data = json.loads(response.text)
-    ai_data["yt_description"] = build_advanced_description(ai_data)
-    ai_data["yt_tags"] = sanitize_youtube_tags(ai_data.get("yt_tags", []))
-    return ai_data
+
+    # Auto-Retry + ব্যাকআপ মডেল লিস্ট (503 UNAVAILABLE এড়ানোর জন্য)
+    models_to_try = [
+        "gemini-3.5-flash-lite",
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+    ]
+    last_error = None
+
+    for model_name in models_to_try:
+        for attempt in range(1, 3):
+            try:
+                log(f"AI স্ক্রিপ্ট ও SEO তৈরি হচ্ছে ({model_name}, চেষ্টা #{attempt})...")
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(response_mime_type="application/json"),
+                )
+                ai_data = json.loads(response.text)
+                ai_data["yt_description"] = build_advanced_description(ai_data)
+                ai_data["yt_tags"] = sanitize_youtube_tags(ai_data.get("yt_tags", []))
+                log(f"সফলভাবে AI স্ক্রিপ্ট ও SEO তৈরি হয়েছে ({model_name})।")
+                return ai_data
+            except Exception as e:
+                last_error = e
+                log(f"{model_name} (চেষ্টা #{attempt}) ব্যর্থ হয়েছে: {e}")
+                time.sleep(3)
+
+    raise RuntimeError(f"সবগুলো AI মডেলেই চেষ্টা ব্যর্থ হয়েছে: {last_error}")
 
 
 # ---------- Google OAuth ক্রেডেনশিয়াল ----------
@@ -410,7 +431,6 @@ def find_matching_box(target_number, pdf_words, used_indices):
     if not clean_target and not digits_only:
         return None
 
-    # ১) প্রথমে একদম হুবহু ম্যাচ খোঁজা
     for i, w in enumerate(pdf_words):
         if i in used_indices:
             continue
@@ -419,7 +439,6 @@ def find_matching_box(target_number, pdf_words, used_indices):
             used_indices.add(i)
             return w["box"]
 
-    # ২) শুধু সংখ্যার (Digits) হুবহু ম্যাচ খোঁজা
     if len(digits_only) >= 4:
         for i, w in enumerate(pdf_words):
             if i in used_indices:
@@ -429,7 +448,6 @@ def find_matching_box(target_number, pdf_words, used_indices):
                 used_indices.add(i)
                 return w["box"]
 
-        # ৩) শেষ ৪ বা ৫ সংখ্যার ম্যাচ খোঁজা (যদি সিরিজ কোড আলাদা ওয়ার্ডে থাকে)
         for i, w in enumerate(pdf_words):
             if i in used_indices:
                 continue
@@ -487,7 +505,6 @@ def create_synced_video(pdf_path, audio_path, timeline):
     base_np = np.array(canvas, dtype=np.uint8)
     max_scroll = max(0, total_h - H)
 
-    # প্রতিটি ভয়েস সেগমেন্টের সাথে পিডিএফ-এর সঠিক নাম্বার বক্স ম্যাচ করা
     used_indices = set()
     matched_count = 0
     for item in timeline:
@@ -503,7 +520,6 @@ def create_synced_video(pdf_path, audio_path, timeline):
     fps = 24
     total_frames = int(duration * fps) + 2
 
-    # প্রতিটি ফ্রেমের জন্য টার্গেট স্ক্রল পজিশন ও অ্যাক্টিভ বক্স নির্ধারণ
     raw_scrolls = np.zeros(total_frames, dtype=np.float64)
     frame_boxes = [None] * total_frames
     last_scroll = 0.0
@@ -526,7 +542,6 @@ def create_synced_video(pdf_path, audio_path, timeline):
                 raw_scrolls[fi] = target_y
                 last_scroll = target_y
             else:
-                # ইন্ট্রো হলে একদম উপরে, আউট্রো হলে ধীরে ধীরে নিচে স্ক্রল করবে
                 if active_idx == 0:
                     raw_scrolls[fi] = 0.0
                     last_scroll = 0.0
@@ -538,7 +553,6 @@ def create_synced_video(pdf_path, audio_path, timeline):
         else:
             raw_scrolls[fi] = last_scroll
 
-    # ঝাঁকুনিহীন স্মুথ ক্যামেরা স্ক্রলের জন্য Moving Average
     win = max(1, int(fps * 0.7))
     kernel = np.ones(win) / win
     padded = np.pad(raw_scrolls, (win // 2, win - 1 - win // 2), mode="edge")

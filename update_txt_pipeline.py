@@ -34,11 +34,12 @@ SLOT_META = {
 }
 
 
+DEFAULT_TODAY_URL = "https://www.kanchenjungalottery.com/today-result"
 SLOT_URLS = {
-    "11:50AM": os.environ.get("PDF_URL_1150", os.environ.get("PDF_URL_1155", os.environ.get("LOTTERY_PDF_URL", ""))).strip(),
-    "4:00PM": os.environ.get("PDF_URL_4PM", "").strip(),
-    "6:00PM": os.environ.get("PDF_URL_6PM", "").strip(),
-    "8:00PM": os.environ.get("PDF_URL_8PM", "").strip(),
+    "11:50AM": os.environ.get("PDF_URL_1150", os.environ.get("PDF_URL_1155", os.environ.get("LOTTERY_PDF_URL", DEFAULT_TODAY_URL))).strip() or DEFAULT_TODAY_URL,
+    "4:00PM": os.environ.get("PDF_URL_4PM", DEFAULT_TODAY_URL).strip() or DEFAULT_TODAY_URL,
+    "6:00PM": os.environ.get("PDF_URL_6PM", DEFAULT_TODAY_URL).strip() or DEFAULT_TODAY_URL,
+    "8:00PM": os.environ.get("PDF_URL_8PM", DEFAULT_TODAY_URL).strip() or DEFAULT_TODAY_URL,
 }
 
 VOICE_PRIMARY = "bn-IN-BashkarNeural"

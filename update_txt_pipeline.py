@@ -73,9 +73,9 @@ def discover_and_download_pdf(url, out_pdf="result.pdf"):
             open(out_pdf, "wb").write(data)
             return out_pdf
         html = data.decode("utf-8", errors="ignore")
-        pdf_links = re.findall(r'https?://[^"'\s>]+\.pdf(?:\?[^"'\s>]*)?', html, flags=re.I)
+        pdf_links = re.findall(r"https?://[^\s\"\x27<>]+\.pdf(?:\?[^\s\"\x27<>]*)?", html, flags=re.I)
         if not pdf_links:
-            rel_links = re.findall(r'href=["']([^"']*\.pdf[^"']*)["']', html, flags=re.I)
+            rel_links = re.findall(r"href=[\"\x27]([^\"\x27]*\.pdf[^\"\x27]*)[\"\x27]", html, flags=re.I)
             base = url.rsplit("/", 1)[0] + "/"
             pdf_links = [lk if lk.startswith("http") else base + lk.lstrip("/") for lk in rel_links]
         for cand in pdf_links:

@@ -452,7 +452,10 @@ def create_synced_video(pdf_path, audio_path, timeline):
             img = img.resize((W, int(img.height * (W / img.width))), Image.Resampling.LANCZOS)
         page_images.append(img)
 
-        for x0, y0, x1, y1, text in page.get_text("words")[:2000]:
+        for w in page.get_text("words")[:4000]:
+            if len(w) < 5:
+                continue
+            x0, y0, x1, y1, text = w[0], w[1], w[2], w[3], str(w[4])
             if re.search(r"\d{4,}", text):
                 bx0, by0 = max(0, int(x0 * scale)), max(0, int(y0 * scale) + y_offset)
                 bx1, by1 = min(W, int(x1 * scale)), int(y1 * scale) + y_offset
@@ -514,7 +517,13 @@ def create_synced_video(pdf_path, audio_path, timeline):
                 ry0, ry1 = max(0, sy0 - 4), min(H, sy1 + 4)
                 frame[ry0:ry1, :] = (frame[ry0:ry1, :].astype(np.float32) * 0.86 + row_tint * 0.14).astype(np.uint8)
                 frame[sy0:sy1, sx0:sx1] = (frame[sy0:sy1, sx0:sx1].astype(np.float32) * 0.55 + box_tint * 0.45).astype(np.uint8)
-                bw = 5
+                bw = 7
+                outer_color = np.array([120, 0, 0], dtype=np.uint8)
+                oy0, oy1 = max(0, sy0 - 3), min(H, sy1 + 3)
+                ox0, ox1 = max(0, sx0 - 3), min(W, sx1 + 3)
+                if oy1 > oy0 and ox1 > ox0:
+                    frame[oy0:min(oy0 + 2, oy1), ox0:ox1] = outer_color
+                    frame[max(oy1 - 2, oy0):oy1, ox0:ox1] = outer_color
                 frame[sy0:min(sy0 + bw, sy1), sx0:sx1] = border_color
                 frame[max(sy1 - bw, sy0):sy1, sx0:sx1] = border_color
                 frame[sy0:sy1, sx0:min(sx0 + bw, sx1)] = border_color
